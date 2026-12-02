@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v52 (2026-11-29)">
+  <meta name="hm-build" content="v53 (2026-12-01)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -894,7 +894,7 @@
     </div>
   </div>
   <div class="rank-note" style="margin-top:10px" data-i18n-html="helpNote">📍 박물관처럼 유산이 한곳에 몰려있으면 "주변 일괄인증" 버튼으로 한번에 인증할 수 있어요. 다만 등급은 <b>유산 개수가 아니라 실제로 다녀온 장소 개수</b>로 매겨져요 — 한 곳에서 10건을 인증해도 등급상으로는 "1곳"이에요.<br><br>구글 계정으로 로그인하면 바로 시작할 수 있어요.</div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:12px">버전 v52 (2026-11-29)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:12px">버전 v53 (2026-12-01)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1567,6 +1567,37 @@ window.dismissIntroBanner = function(){
   document.getElementById('introBanner').style.display = 'none';
   try{ localStorage.setItem('hm_intro_seen', '1'); }catch(e){}
 };
+/* ─────────────────────────────────────────────────────────────
+   퀴즈·팀 대결 감추기 스위치  (2026-12-01)
+
+   다시 보이게 하려면 아래 한 줄을 false 로 바꾸면 된다.
+   그것뿐이다. 퀴즈와 팀 대결의 코드·데이터는 그대로 두었다.
+
+   무엇을 감추나
+     ☰ 메뉴의 「🎯 퀴즈」, 「🏃 팀 대결」 단추
+     「새로 생긴 퀴즈와 팀 대결을…」 안내 띠
+   기능 자체는 살아 있다. showQuiz(), showRace() 를 직접 부르면 열린다.
+   ───────────────────────────────────────────────────────────── */
+const HM_HIDE_QUIZ_RACE = true;
+
+(function(){
+  if(!HM_HIDE_QUIZ_RACE) return;
+  const hide = () => {
+    ['quizBtn','raceBtn','featBanner'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.style.display = 'none';
+    });
+    // 단추가 빠지면 구분선 두 줄이 붙어 보인다. 퀴즈 바로 앞 선을 같이 감춘다.
+    const q = document.getElementById('quizBtn');
+    const sep = q && q.previousElementSibling;
+    if(sep && sep.classList && sep.classList.contains('hb-menu-sep')) sep.style.display = 'none';
+  };
+  hide();
+  // 언어를 바꾸면 메뉴를 다시 그리는 곳이 있어, 한 번 더 지워 준다.
+  document.addEventListener('DOMContentLoaded', hide);
+  setTimeout(hide, 0);
+})();
+
 window.dismissFeatBanner = function(){
   document.getElementById('featBanner').style.display = 'none';
   try{ localStorage.setItem('hm_feat_quiz_seen', '1'); }catch(e){}
@@ -1575,7 +1606,7 @@ window.dismissFeatBanner = function(){
 (function(){
   let seen = false;
   try{ seen = localStorage.getItem('hm_feat_quiz_seen') === '1'; }catch(e){}
-  if(!seen){
+  if(!seen && !HM_HIDE_QUIZ_RACE){
     const el = document.getElementById('featBanner');
     if(el) el.style.display = 'flex';
   }
