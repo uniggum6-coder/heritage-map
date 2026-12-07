@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v60 (2026-12-07)">
+  <meta name="hm-build" content="v61 (2026-12-07)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -104,9 +104,10 @@
      (자판을 내리면 자동으로도 되지만, 눈에 보이는 길을 하나 둬야 사람이 안다) */
   .search-row{display:flex;gap:6px;align-items:stretch;}
   .search-row input[type=text]{flex:1 1 auto;min-width:0;}
-  #searchGoBtn{flex:0 0 auto;width:46px;border:none;border-radius:8px;
-               background:var(--navy);color:#fff;font-size:17px;line-height:1;cursor:pointer;}
-  #searchGoBtn:active{opacity:.75;}
+  /* 바탕은 흰색. 흰 바탕끼리 묻히지 않게 검색칸과 같은 테두리를 둘러 준다. */
+  #searchGoBtn{flex:0 0 auto;width:46px;border:1px solid var(--line);border-radius:8px;
+               background:#fff;font-size:17px;line-height:1;cursor:pointer;}
+  #searchGoBtn:active{background:#f0ece4;}
   select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;}
   .cat-list input[type=checkbox]{width:16px;height:16px;cursor:pointer;flex:none;}
   .cat-list label{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;cursor:pointer;}
@@ -948,7 +949,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v60 (2026-12-07)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v61 (2026-12-07)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
