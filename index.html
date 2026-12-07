@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v56 (2026-12-07)">
+  <meta name="hm-build" content="v57 (2026-12-07)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -67,7 +67,7 @@
     justify-content:flex-end;min-width:0;max-width:100%;}
   .brand{display:flex;flex-direction:column;gap:2px;}
   .brand .brand-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;}
-  .brand .src-note{font-size:11px;font-weight:400;opacity:0.7;margin-left:10px;}
+  /* .brand .src-note 는 2026-12-07에 도움말 안으로 옮겨 머리에서 쓰지 않는다 */
   .brand .logo-mark{height:26px;width:auto;flex:none;}
   .brand .brand-sub{font-size:12px;opacity:0.8;margin-left:22px;}
   #tabListBtn{margin-top:14px;width:100%;padding:9px;background:var(--teal);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
@@ -478,7 +478,7 @@
     .brand{flex:0 1 auto;min-width:0;}
     .hb-break{display:block;flex:1 1 100%;height:0;}
     .brand .brand-title{font-size:16px;white-space:nowrap;}
-    .brand .src-note{display:none;}
+
     /* 버튼 묶음의 껍데기만 없앤다(display:contents). 버튼들이 머리띠의 직접 자식이 되어
        줄바꿈이 '버튼 묶음 폭(228px)'이 아니라 '머리띠 전체 폭'을 기준으로 일어난다.
        덕분에 둘째 줄이 제목 아래 빈자리까지 내려와 쓸 수 있고, 머리띠 높이는 그대로다. */
@@ -566,7 +566,7 @@
 <header>
   <div class="headerbar">
     <div class="brand">
-      <div class="brand-title"><span data-i18n="brandTitle">국가유산지도</span><span class="src-note" data-i18n="dataSource">데이터 출처: 국가유산청</span></div>
+      <div class="brand-title"><span data-i18n="brandTitle">국가유산지도</span></div>
     </div>
     <div class="hb-actions">
       <button id="nearBtn" data-i18n="nearBtn" onclick="window.hmShowNear && window.hmShowNear()">내 주변</button>
@@ -900,7 +900,13 @@
     </div>
   </div>
   <div class="rank-note" style="margin-top:10px" data-i18n-html="helpNote">📍 박물관처럼 유산이 한곳에 몰려있으면 "주변 일괄인증" 버튼으로 한번에 인증할 수 있어요. 다만 등급은 <b>유산 개수가 아니라 실제로 다녀온 장소 개수</b>로 매겨져요 — 한 곳에서 10건을 인증해도 등급상으로는 "1곳"이에요.<br><br>구글 계정으로 로그인하면 바로 시작할 수 있어요.</div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:12px">버전 v56 (2026-12-07)</div>
+  <!-- 출처 표시. 머리에 있던 것을 여기로 옮겼다(2026-12-07).
+       국가유산청 공개 데이터를 쓰고 있어 출처를 어딘가에는 밝혀야 한다.
+       머리에서는 자리만 차지했고 휴대폰에서는 아예 숨겨져 있었다. -->
+  <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
+    <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
+  </div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v57 (2026-12-07)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
