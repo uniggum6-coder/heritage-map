@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v57 (2026-12-07)">
+  <meta name="hm-build" content="v58 (2026-12-07)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -78,7 +78,6 @@
   #view-map{display:flex;width:100%;height:100%;position:relative;}
   aside{width:300px;min-width:260px;background:var(--card);border-right:1px solid var(--line);padding:18px;overflow-y:auto;transition:margin-left .25s ease;position:relative;}
   aside.collapsed{margin-left:-300px;}
-  .sheet-handle{display:none;}
   .sidebar-logo-card{
     display:flex;align-items:center;gap:12px;
     background:var(--sand);border-radius:10px;
@@ -353,6 +352,9 @@
                           font-size:13.5px;font-family:inherit;color:#22302f !important;cursor:pointer;border-radius:8px;
                           white-space:nowrap;}
   #hmMenu > button:hover{background:#f0ece4;}
+  /* 폰에서만 메뉴에 나타나는 항목. 넓은 화면에서는 머리띠에 그대로 단추가 있으므로 숨긴다.
+     (#hmMenu > button 이 display:block 이라, 같은 세기로 눌러야 해서 선택자를 길게 썼다) */
+  #hmMenu > button.hb-only-phone{display:none;}
   .hb-menu-sep{height:1px;background:var(--line,#e3ddd2);margin:6px 4px;}
   #hmMenuBack{position:fixed;inset:0;z-index:98999;background:rgba(20,30,30,.28);display:none;}
   #hmMenuBack.on{display:block;}
@@ -473,10 +475,16 @@
   /* ---- 모바일 화면 대응 ---- */
   @media (max-width: 640px){
     .headerbar{flex-wrap:wrap;padding:12px 14px;gap:8px;}
-    /* 제목 옆에 버튼을 올려 헤더를 두 줄로 줄인다.
-       자리가 모자라면 flex-wrap 덕분에 알아서 세 줄로 내려간다. */
+    /* v58: 폰에서 머리띠를 한 줄로 줄인다.
+       단추가 여섯이라 한 줄에 못 들어가서 일부러 줄을 바꿨었는데(hb-break),
+       그 바람에 머리띠가 131px을 차지해 지도 자리를 그만큼 먹었다.
+       「명예의 전당」과 「주변 일괄인증」을 ☰ 안으로 옮기니 넷이 되어 한 줄에 들어간다.
+       두 단추는 없어지는 게 아니라 메뉴 안에서 같은 일을 한다(.hb-only-phone).
+       자리가 모자라면 flex-wrap 덕분에 알아서 다음 줄로 내려가므로 넘칠 일은 없다. */
     .brand{flex:0 1 auto;min-width:0;}
-    .hb-break{display:block;flex:1 1 100%;height:0;}
+    .hb-break{display:none;}
+    #rankBtn, #bulkVerifyBtn{display:none;}
+    #hmMenu > button.hb-only-phone{display:block;}
     .brand .brand-title{font-size:16px;white-space:nowrap;}
 
     /* 버튼 묶음의 껍데기만 없앤다(display:contents). 버튼들이 머리띠의 직접 자식이 되어
@@ -588,10 +596,13 @@
         <button id="hmMenuBtn" aria-label="메뉴" onclick="window.hmToggleMenu && window.hmToggleMenu()">☰</button>
         <div id="hmMenu" class="hb-menu-panel">
           <!-- 위에서 아래로: 지도 → 내 것 → 함께 → 놀이 → 설정·나가기 -->
+          <!-- 폰에서만 보인다. 머리띠를 한 줄로 줄이면서 이리로 옮긴 두 가지다. -->
+          <button id="hmMenuBulk" class="hb-only-phone" data-i18n="hmMenuBulk" onclick="window.hmMenuPick(function(){ window.hmBulkVerify && window.hmBulkVerify(); })">📍 주변 일괄인증</button>
           <button id="charPickerBtn" data-i18n="charPickerBtn" onclick="window.hmMenuPick(function(){ window.showCharPicker && window.showCharPicker(); })">🎎 내 캐릭터</button>
           <button id="hmMenuNick" data-i18n="nickBtnLabel" onclick="window.hmMenuPick(function(){ var b=document.getElementById('nickBtn'); b && b.click(); })">✏️ 닉네임 변경</button>
           <div class="hb-menu-sep" id="hmMenuAuthSep"></div>
           <button id="boardBtn" data-i18n="boardBtn" onclick="window.hmMenuPick(function(){ window.showBoard && window.showBoard(); })">💬 게시판</button>
+          <button id="hmMenuRank" class="hb-only-phone" data-i18n="hmMenuRank" onclick="window.hmMenuPick(function(){ window.showHallOfFame && window.showHallOfFame(); })">🏅 명예의 전당</button>
           <button id="helpBtn" data-i18n="helpBtn" onclick="window.hmMenuPick(function(){ window.showHelpModal && window.showHelpModal(); })">❓ 방문 인증 안내</button>
           <div class="hb-menu-sep"></div>
           <button id="quizBtn" data-i18n="quizBtn" onclick="window.hmMenuPick(function(){ window.showQuiz && window.showQuiz(); })">🎯 퀴즈</button>
@@ -619,7 +630,6 @@
 <main>
   <div id="view-map">
     <aside>
-      <div class="sheet-handle" id="sheetHandle"></div>
       <h3 data-i18n="searchTitle">검색</h3>
       <input type="text" id="searchBox" data-i18n-ph="searchPh" placeholder="이름 또는 주소로 검색">
 
@@ -906,7 +916,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v57 (2026-12-07)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v58 (2026-12-07)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1035,6 +1045,8 @@ const I18N = {
     helpBtn: '❓ 방문 인증 안내',
     rankBtn: '명예의 전당',
     charPickerBtn: '🎎 내 캐릭터',
+    hmMenuBulk: '📍 주변 일괄인증',
+    hmMenuRank: '🏅 명예의 전당',
     boardBtn: '💬 게시판',
     quizBtn: '🎯 퀴즈',
     raceBtn: '🏃 팀 대결',
@@ -1120,6 +1132,8 @@ const I18N = {
     helpBtn: '❓ Visit Verification Guide',
     rankBtn: 'Hall of Fame',
     charPickerBtn: '🎎 My Character',
+    hmMenuBulk: '📍 Verify Nearby',
+    hmMenuRank: '🏅 Hall of Fame',
     boardBtn: '💬 Board',
     quizBtn: '🎯 Quiz',
     raceBtn: '🏃 Team Race',
@@ -1205,6 +1219,8 @@ const I18N = {
     helpBtn: '❓ 访问认证指南',
     rankBtn: '名人堂',
     charPickerBtn: '🎎 我的角色',
+    hmMenuBulk: '📍 周边一键认证',
+    hmMenuRank: '🏅 名人堂',
     boardBtn: '💬 留言板',
     quizBtn: '🎯 问答',
     raceBtn: '🏃 团队赛',
@@ -1290,6 +1306,8 @@ const I18N = {
     helpBtn: '❓ 訪問認証案内',
     rankBtn: '名誉の殿堂',
     charPickerBtn: '🎎 マイキャラクター',
+    hmMenuBulk: '📍 周辺一括認証',
+    hmMenuRank: '🏅 名誉の殿堂',
     boardBtn: '💬 掲示板',
     quizBtn: '🎯 クイズ',
     raceBtn: '🏃 チーム対決',
@@ -2699,6 +2717,9 @@ function applyFilters(){
     if(visitedLayer) visitedLayer.clearLayers();
     clusterGroup.addLayers(clustered); // bulk add — much faster than addLayer in a loop
     if(visitedLayer) visitedOnes.forEach(m => visitedLayer.addLayer(m));
+    /* 엔터를 눌렀을 때 지도를 결과 쪽으로 옮기려면 '무엇이 걸렸는지'를 알아야 한다.
+       applyFilters 는 setTimeout 안에서 끝나므로 결과를 여기에 남겨 둔다. */
+    window.hmLastMatched = matched;
     updateCount(matched.length);
     refreshVisitedMarks();
   }, 0);
@@ -3072,6 +3093,53 @@ window.hmTmapClick = function(){
   return false;
 };
 document.getElementById('searchBox').addEventListener('input', applyFilters);
+
+/* ── 검색하고 엔터 → 창을 접고 지도를 결과로 옮긴다 ─────────────────────
+   폰에서는 왼쪽 검색창이 지도를 거의 다 가린다(390px 중 300px). 그래서
+   검색이 제대로 됐어도 창을 직접 옆으로 밀기 전에는 아무 일도 안 일어난 것처럼
+   보인다. 엔터를 누르면 대신 밀어 주고, 찾은 곳이 보이게 지도를 옮긴다.
+   · 글자를 칠 때마다 하지 않고 엔터일 때만 하는 이유: 검색칸이 접히는 창 안에
+     들어 있어서, 한 글자 칠 때마다 접으면 더 칠 수가 없다.
+   · 넓은 화면에서는 hmCollapseAside 가 아무것도 안 접고, 지도만 옮긴다. */
+function hmSearchJump(){
+  const box = document.getElementById('searchBox');
+  if(!box || !box.value.trim()) return;
+  applyFilters();
+  box.blur();                       // 폰 자판을 내려 지도를 가리지 않게 한다
+  const wait = hmCollapseAside();   // 이미 접혀 있으면 0을 준다
+  setTimeout(function(){
+    const ms = window.hmLastMatched || [];
+    if(!map || !ms.length) return;
+    try{
+      map.invalidateSize();         // 창이 접혀 지도 폭이 바뀐 것을 알려 준다
+      if(ms.length === 1){
+        map.setView(ms[0].getLatLng(), Math.max(map.getZoom(), 15), {animate:true});
+      }else{
+        let b = L.latLngBounds(ms.map(m => m.getLatLng()));
+        /* 한 이름이 멀리 떨어진 두 곳에 있으면(불국사 = 경주 16 + 서울 1) 전부 담으려다
+           전국 지도가 되어 버린다. 그러면 눌러도 아무 일 없어 보인다.
+           그럴 때는 가장 많이 모인 지역만 보여 준다. 나머지는 검색칸 아래 쪽지에
+           「경주 16건, 서울 1건」처럼 적혀 있고, 점도 지도에 그대로 남아 있다. */
+        if(map.getBoundsZoom(b, false, L.point(40, 40)) < 9){
+          const cnt = {};
+          ms.forEach(m => { const r = m._d && m._d.r; if(r) cnt[r] = (cnt[r] || 0) + 1; });
+          const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
+          if(top){
+            const sub = ms.filter(m => m._d && m._d.r === top[0]);
+            if(sub.length) b = L.latLngBounds(sub.map(m => m.getLatLng()));
+          }
+        }
+        map.fitBounds(b, { padding:[40,40], maxZoom:15 });
+      }
+    }catch(e){}
+  }, wait + 80);
+}
+window.hmSearchJump = hmSearchJump;
+
+document.getElementById('searchBox').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); hmSearchJump(); }
+});
+
 document.getElementById('regionSelect').addEventListener('change', () => {
   populateSubRegions(document.getElementById('regionSelect').value);
   applyFilters();
@@ -3192,12 +3260,6 @@ document.getElementById('sidebarToggle').addEventListener('click', () => {
   aside.classList.toggle('collapsed');
   const isCollapsed = aside.classList.contains('collapsed');
   toggle.textContent = isCollapsed ? '▶' : '◀';
-  setTimeout(() => { if(map) map.invalidateSize(); }, 260);
-});
-
-document.getElementById('sheetHandle').addEventListener('click', () => {
-  const aside = document.querySelector('#view-map aside');
-  aside.classList.toggle('sheet-expanded');
   setTimeout(() => { if(map) map.invalidateSize(); }, 260);
 });
 
