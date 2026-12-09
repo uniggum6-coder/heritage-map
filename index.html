@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v69 (2026-12-09)">
+  <meta name="hm-build" content="v70 (2026-12-09)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -949,7 +949,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v69 (2026-12-09)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v70 (2026-12-09)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -976,6 +976,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="data_map.js"></script>
 <script src="data_intangible.js"></script>
+<script src="data_intangible_new.js"></script>
 <script src="data_map_additions.js"></script>
 <script src="data_map_new.js"></script>
 <script>MAP_DATA.push(...MAP_DATA_ADDITIONS);
@@ -991,7 +992,16 @@ if(typeof MAP_DATA_HIDE !== "undefined"){
   }
 }
 /* ② 그다음 새 자료를 뒤에 이어 붙인다. 파일이 없으면 조용히 넘어간다. */
-if(typeof MAP_DATA_NEW !== "undefined") MAP_DATA.push(...MAP_DATA_NEW);</script>
+if(typeof MAP_DATA_NEW !== "undefined") MAP_DATA.push(...MAP_DATA_NEW);
+/* ③ 무형유산도 같은 식으로. 빠진 것을 더하고, 지정일이 틀린 것을 고친다. */
+if(typeof INTANGIBLE_NEW !== "undefined") INTANGIBLE_DATA.push(...INTANGIBLE_NEW);
+if(typeof INTANGIBLE_FIX_DATE !== "undefined"){
+  for(let i = 0; i < INTANGIBLE_DATA.length; i++){
+    const t = INTANGIBLE_DATA[i];
+    const fd = INTANGIBLE_FIX_DATE[t.n + "|" + t.s] || INTANGIBLE_FIX_DATE[t.n];
+    if(fd) t.d = fd;
+  }
+}</script>
 <script src="data_species.js"></script>
 <script src="data_plant_sub.js"></script>
 <script src="data_geo_sub.js"></script>
@@ -1475,6 +1485,28 @@ function hmT(key){
   return (table[key] !== undefined) ? table[key] : (I18N.ko[key] !== undefined ? I18N.ko[key] : key);
 }
 window.hmT = hmT;
+
+/* 지정일 보여주기.
+   자료에는 20221007 처럼 여덟 자리 숫자로 들어 있다. 그대로 내보내면
+   「20221007」 이라고 나와서 읽기 어렵다. 나라말에 맞게 바꿔 준다.
+     한국어  2022. 10. 7.
+     영어    Oct 7, 2022
+     중국어  2022年10月7日
+     일본어  2022年10月7日
+   여덟 자리가 아니거나 말이 안 되는 값이면 건드리지 않고 그대로 둔다. */
+const HM_MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function hmDate(v){
+  if(!v) return hmT('unknownDate');          // undefined · null · 빈칸 · 0
+  const s = String(v);
+  if(!/^\d{8}$/.test(s)) return s;              // 모양이 다르면 그대로
+  const y = +s.slice(0,4), m = +s.slice(4,6), dd = +s.slice(6,8);
+  if(y < 1000 || m < 1 || m > 12 || dd < 1 || dd > 31) return s;
+  if(hmLang === 'en') return HM_MON_EN[m-1] + ' ' + dd + ', ' + y;
+  if(hmLang === 'cn' || hmLang === 'zh' || hmLang === 'jp' || hmLang === 'ja')
+    return y + '年' + m + '月' + dd + '日';
+  return y + '. ' + m + '. ' + dd + '.';        // 한국어(그리고 모르는 말)
+}
+window.hmDate = hmDate;
 
 /* 로그인 단추 글자. 폰에서는 「🔑 구글로 로그인」이 길어서 그 한 줄에 ☰ 가 못 들어가고
    다음 줄로 밀린다. 좁은 화면에서만 「🔑 로그인」으로 줄인다.
@@ -2338,7 +2370,7 @@ function buildPopup(d, hid, visited, fromList){
     ${backBtn}
     <span class="popup-cat" style="background:${markerColorFor(d)}">${escapeHtml(catLabel(d.c))}${d.nc ? ' · '+escapeHtml(catLabel(d.nc2 || d.nc)) : ''}</span>
     <div class="popup-title">${escapeHtml(hmName(d))}</div>
-    <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(d.d||hmT('unknownDate'))}</div>
+    <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}</div>
     <div class="popup-btn-row">
       ${verifyBtn}
       <a class="popup-map-btn" href="${kakaoUrl}" target="_blank" rel="noopener">${escapeHtml(hmT('kakaoBtn'))}</a>
@@ -3298,7 +3330,7 @@ function renderIntangible(){
       ${img}
       <span class="tag">${escapeHtml(d.c)}</span>
       <h4>${escapeHtml(d.n)}</h4>
-      <div class="meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(d.d||hmT('unknownDate'))}${d.o ? ' · '+escapeHtml(d.o) : ''}</div>
+      <div class="meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}${d.o ? ' · '+escapeHtml(d.o) : ''}</div>
       <div class="desc">${escapeHtml(d.e||'')}</div>
     `;
     wrap.appendChild(div);
