@@ -1001,6 +1001,21 @@ if(typeof INTANGIBLE_FIX_DATE !== "undefined"){
     const fd = INTANGIBLE_FIX_DATE[t.n + "|" + t.s] || INTANGIBLE_FIX_DATE[t.n];
     if(fd) t.d = fd;
   }
+}
+/* 무형유산의 빈 사진·빈 설명도 채운다. 이미 있는 것은 건드리지 않는다. */
+if(typeof INTANGIBLE_FIX_IMG !== "undefined" || typeof INTANGIBLE_FIX_DESC !== "undefined"){
+  for(let i = 0; i < INTANGIBLE_DATA.length; i++){
+    const t = INTANGIBLE_DATA[i];
+    const k = t.n + "|" + t.s;
+    if(typeof INTANGIBLE_FIX_IMG !== "undefined" && !(t.i && String(t.i).trim())){
+      const fi = INTANGIBLE_FIX_IMG[k] || INTANGIBLE_FIX_IMG[t.n];
+      if(fi) t.i = fi;
+    }
+    if(typeof INTANGIBLE_FIX_DESC !== "undefined" && !(t.e && String(t.e).trim())){
+      const fe = INTANGIBLE_FIX_DESC[k] || INTANGIBLE_FIX_DESC[t.n];
+      if(fe) t.e = fe;
+    }
+  }
 }</script>
 <script src="data_species.js"></script>
 <script src="data_plant_sub.js"></script>
@@ -1008,6 +1023,7 @@ if(typeof INTANGIBLE_FIX_DATE !== "undefined"){
 <script src="data_fix_coords.js"></script>
 <script src="data_fix_addr.js"></script>
 <script src="data_fix_img.js"></script>
+<script src="data_fix_desc.js"></script>
 <script src="data_fix_date.js"></script>
 <script>
 // 천연기념물 식물에 국가유산청 공식 세부분야(nc2)를 붙인다.
@@ -1055,6 +1071,18 @@ if(typeof INTANGIBLE_FIX_DATE !== "undefined"){
       if(!fi) continue;
       d.i = fi;
       d.fixedImg = 1;
+    }
+  }
+  // 설명이 비어 있던 건에 국가유산청 공식 설명문을 채운다.
+  // 이미 설명이 있는 건은 건드리지 않는다. 없는 설명을 지어내지는 않는다.
+  if(typeof FIX_DESC !== "undefined"){
+    for(let i = 0; i < MAP_DATA.length; i++){
+      const d = MAP_DATA[i];
+      if(d.e && String(d.e).trim()) continue;
+      const fe = FIX_DESC[d.n + "|" + d.s] || FIX_DESC[d.n];
+      if(!fe) continue;
+      d.e = fe;
+      d.fixedDesc = 1;
     }
   }
   // 지역(시도·시군구)이 잘못 적힌 것을 바로잡는다.
@@ -2468,11 +2496,28 @@ function hmName(d){
   if(hmLang === 'en' && d.en_n) return d.en_n;
   return d.n;
 }
+/* 설명글에 섞여 있는 HTML 기호를 사람이 읽는 글자로 되돌린다.
+   국가유산청이 주는 설명문에 &#39; &lt; &gt; 같은 것이 그대로 들어 있어서,
+   손대지 않으면 「이상옥 &#39;장인&#39;」 처럼 괴상하게 보인다.
+   자료 파일은 받은 그대로 두고, 보여 줄 때만 되돌린다.
+   (예전부터 있던 318건도 이걸로 같이 고쳐진다) */
+function hmUnent(s){
+  if(!s || String(s).indexOf('&') < 0) return s;
+  return String(s)
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, function(m, n){ const c = +n; return (c > 0 && c < 1114112) ? String.fromCodePoint(c) : m; })
+    .replace(/&#x([0-9a-fA-F]+);/g, function(m, h){ const c = parseInt(h, 16); return (c > 0 && c < 1114112) ? String.fromCodePoint(c) : m; })
+    .replace(/&amp;/g, '&');   // 이것은 반드시 마지막에
+}
+window.hmUnent = hmUnent;
+
 function hmDesc(d){
-  if(hmLang === 'en' && d.en_e) return d.en_e;
-  if(hmLang === 'cn' && d.cn_e) return d.cn_e;
-  if(hmLang === 'jp' && d.jp_e) return d.jp_e;
-  return d.e;
+  if(hmLang === 'en' && d.en_e) return hmUnent(d.en_e);
+  if(hmLang === 'cn' && d.cn_e) return hmUnent(d.cn_e);
+  if(hmLang === 'jp' && d.jp_e) return hmUnent(d.jp_e);
+  return hmUnent(d.e);
 }
 
 function updateCount(n){
@@ -3331,7 +3376,7 @@ function renderIntangible(){
       <span class="tag">${escapeHtml(d.c)}</span>
       <h4>${escapeHtml(d.n)}</h4>
       <div class="meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}${d.o ? ' · '+escapeHtml(d.o) : ''}</div>
-      <div class="desc">${escapeHtml(d.e||'')}</div>
+      <div class="desc">${escapeHtml(hmUnent(d.e||''))}</div>
     `;
     wrap.appendChild(div);
   });
@@ -3386,7 +3431,7 @@ function renderSpecies(){
       <span class="tag" style="background:${groupColorFor(d.c)}">${escapeHtml(d.c)} · ${escapeHtml(catLabel(d.nc2 || d.g))}</span>
       <h4>${escapeHtml(d.n)}</h4>
       <div class="meta">${escapeHtml(hmPlace(d))}</div>
-      <div class="desc">${escapeHtml(d.e||'')}</div>
+      <div class="desc">${escapeHtml(hmUnent(d.e||''))}</div>
     `;
     wrap.appendChild(div);
   });

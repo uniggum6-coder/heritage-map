@@ -3919,4 +3919,19 @@ const FIX_IMG = {
   "조웅 선무원종공신녹권": "https://www.khs.go.kr/unisearch/images/cultural_material/thumb/2022031910115800.JPG",   // [충주시]
   "원주 이서우 초상": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2023042716480400.png",   // [원주시]
   "문선": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2024080618112401.jpg",   // [종로구]
+
+  // ── v71 보탬 (2026-12-09) ──────────────────────────────────────
+  // 사진이 없던 450건을 국가유산청에 다시 물었다(481건 묶어서 조회).
+  //   · 사진이 올라와 있던 것 10건 — 아래에 넣는다
+  //   · 나머지는 국가유산청에도 사진이 없다. 받아올 데가 없다.
+  "고봉화상선요|중랑구": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2596071.jpg",   // [중랑구]
+  "금동관음보살입상|용산구": "https://www.khs.go.kr/unisearch/images/treasure/thumb/1614251.jpg",   // [용산구]
+  "대방광불화엄경 주본 권6|중구": "https://www.khs.go.kr/unisearch/images/treasure/thumb/1613611.jpg",   // [중구]
+  "목조여래좌상|남구": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2024042315482500.png",   // [남구]
+  "법집별행록절요병입사기|중랑구": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2023041310011700.JPG",   // [중랑구]
+  "순천 송광사 응진당|순천시": "https://www.khs.go.kr/unisearch/images/treasure/thumb/2026070711122600.jpg",   // [순천시]
+  "예수시왕생칠재의찬요|서초구": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2020030212561000.jpg",   // [서초구]
+  "임인진연도 병풍|서초구": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2022121509250300.jpg",   // [서초구]
+  "조선말 큰사전 원고|종로구": "https://www.khs.go.kr/unisearch/images/register/thumb/1667563.jpg",   // [종로구]
+  "하동 법성선원 법집별행록절요병입사기|하동군": "https://www.khs.go.kr/unisearch/images/tangible_cult_prop/thumb/2018103013133400.JPG",   // [하동군]
 };
