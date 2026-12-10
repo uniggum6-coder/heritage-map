@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v97 (2026-12-10)">
+  <meta name="hm-build" content="v99 (2026-12-10)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -155,6 +155,8 @@
   #hmLightboxRotate.on{background:rgba(255,255,255,.42);}
   #hmLightboxWait{position:absolute;color:#fff;font-size:13px;opacity:.8;}
   .popup-desc{font-size:12.5px;line-height:1.5;color:#333;}
+  /* 자리가 대략일 때 주소 밑에 붙는 한 줄 */
+  .popup-vague{font-size:12px;line-height:1.45;color:#b4681a;font-weight:500;margin-top:4px;}
   /* 현장 인증 · 카카오맵 · 티맵 세 개가 좁은 팝업에서도 한 줄에 들어가야 하므로
      글자를 줄바꿈하지 않고(nowrap) 폭을 똑같이 나눠 갖게 한다 */
   .popup-map-btn{display:block;padding:8px 4px;background:var(--navy);color:#ffffff !important;text-align:center;text-decoration:none;border-radius:6px;font-size:11px;font-weight:700;flex:1 1 0;min-width:0;white-space:nowrap;}
@@ -949,7 +951,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v97 (2026-12-10)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v99 (2026-12-10)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1219,6 +1221,7 @@ const I18N = {
     nearRefresh: '↻ 새로고침',
     backToList: '← 목록으로',
     unknownDate: '지정일 미상',
+    vagueAddr: '자세한 주소가 공개되지 않아 대략적인 위치입니다',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
   },
@@ -1307,6 +1310,7 @@ const I18N = {
     nearRefresh: '↻ Refresh',
     backToList: '← Back to List',
     unknownDate: 'Date unknown',
+    vagueAddr: 'The exact address is not disclosed, so this is an approximate location.',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
   },
@@ -1395,6 +1399,7 @@ const I18N = {
     nearRefresh: '↻ 刷新',
     backToList: '← 返回列表',
     unknownDate: '指定日期不详',
+    vagueAddr: '详细地址未公开，此为大致位置。',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
   },
@@ -1483,6 +1488,7 @@ const I18N = {
     nearRefresh: '↻ 更新',
     backToList: '← リストに戻る',
     unknownDate: '指定日不明',
+    vagueAddr: '詳しい住所が公開されていないため、おおよその位置です。',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
   }
@@ -1513,6 +1519,20 @@ function hmT(key){
   return (table[key] !== undefined) ? table[key] : (I18N.ko[key] !== undefined ? I18N.ko[key] : key);
 }
 window.hmT = hmT;
+
+/* 자리가 대략인지 알려 주기.
+   국가유산청이 개인 소장품의 주소를 「경상남도 김해시」처럼 시·군·구까지만
+   적어 둔 것이 109건 있다. 소유자를 「김＊＊＊」로 가린 것들이라 더 캘 수가 없다.
+   그런 유산은 핀이 그 시·군·구 어름에 찍혀 있을 뿐이라, 보는 사람이
+   찾아갔다 헛걸음하지 않도록 주소 밑에 한 줄 알려 준다.
+   박물관·절처럼 주소가 또렷한 것에는 띄우지 않는다. 주소가 이미 말해 주니까.
+   자료 파일을 늘리지 않고 주소 글자만 보고 가린다. */
+function hmVagueAddr(d){
+  const a = String((d && d.a) || '').trim();
+  if(!a) return false;
+  return a.split(/\s+/).length <= 2;
+}
+window.hmVagueAddr = hmVagueAddr;
 
 /* 지정일 보여주기.
    자료에는 20221007 처럼 여덟 자리 숫자로 들어 있다. 그대로 내보내면
@@ -2405,7 +2425,7 @@ function buildPopup(d, hid, visited, fromList){
       <a class="popup-map-btn" href="${tmapUrl}" onclick="return window.hmTmapClick();">${escapeHtml(hmT('tmapBtn'))}</a>
     </div>
     ${img}
-    <div class="popup-desc">${escapeHtml(d.a||'')}${hmDesc(d) ? '<br><br>'+escapeHtml(hmDesc(d)) : ''}</div>
+    <div class="popup-desc">${escapeHtml(d.a||'')}${hmVagueAddr(d) ? '<div class="popup-vague">'+escapeHtml(hmT('vagueAddr'))+'</div>' : ''}${hmDesc(d) ? (hmVagueAddr(d) ? '<div style="margin-top:9px">'+escapeHtml(hmDesc(d))+'</div>' : '<br><br>'+escapeHtml(hmDesc(d))) : ''}</div>
   </div>`;
 }
 // 원본 사진 주소가 http:// 로 되어 있다(10,280건 전부).
