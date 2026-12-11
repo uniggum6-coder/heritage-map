@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v114 (2026-12-11)">
+  <meta name="hm-build" content="v116 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -175,6 +175,9 @@
   .fest-badge-icon{cursor:pointer;}
   .fest-badge-icon:hover .fest-badge{background:#e6c59b;}
   /* 딱지를 눌렀을 때 뜨는 축제 창 */
+  /* 축제 설명이 긴 것은 600자가 넘는다. 창이 화면을 넘지 않게 담아 둔다. */
+  .festpop-wrap{max-height:62vh;overflow-y:auto;}
+  .festpop-img{width:100%;height:auto;display:block;border-radius:8px;margin-top:9px;background:#f0ece4;}
   .festpop-one{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #ece9e2;}
   .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
   .festpop-name{font-size:15px;font-weight:700;color:#1d2a2a;line-height:1.35;}
@@ -1023,7 +1026,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v114 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v116 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2199,16 +2202,23 @@ function buildFestPopup(d, hid){
     if(f.u) btns.push(`<a class="festpop-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(hmT('festSite'))} ↗</a>`);
     else    btns.push(`<a class="festpop-find" href="${escapeHtml(hmFestSearchUrl(f.n))}" target="_blank" rel="noopener">${escapeHtml(hmFestFindLabel())} ↗</a>`);
     const tel = f.t ? `<a class="festpop-tel" href="tel:${escapeHtml(String(f.t).replace(/[^0-9+]/g,''))}">☎ ${escapeHtml(f.t)}</a>` : '';
+    /* 사진은 이름·날짜 아래, 설명 위에 넣는다.
+       안 불러와지면 그 자리를 아예 지운다(유산 사진과 같은 방식).
+       그래야 빈 네모가 덩그러니 남지 않는다. */
+    const pic = f.img
+      ? `<img class="festpop-img" src="${escapeHtml(String(f.img).replace(/^http:\/\//i,'https://'))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`
+      : '';
     return `<div class="festpop-one">
       <div class="festpop-name">${escapeHtml(f.n)}</div>
       ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
              : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
+      ${pic}
       ${f.d ? '<div class="festpop-desc">'+escapeHtml(f.d)+'</div>' : ''}
       <div class="festpop-btns">${btns.join('')}</div>
       ${tel}
     </div>`;
   }).join('');
-  return `<div>
+  return `<div class="festpop-wrap">
     <span class="popup-cat" style="background:#f0d5b4;color:#8a5520">${escapeHtml(hmT('festBadge'))}</span>
     ${body}
     <div class="festpop-at">${escapeHtml(hmT('festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
