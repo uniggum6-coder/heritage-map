@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v120 (2026-12-11)">
+  <meta name="hm-build" content="v121 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1045,7 +1045,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v120 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v121 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2193,21 +2193,51 @@ window.refreshVisitedMarks = refreshVisitedMarks;
    점 빛깔(갈래)은 그대로 둔다. 네 번째 빛깔을 넣으면 갈래와 헷갈리기 때문에,
    갈래와 아예 다른 줄인 글자 딱지로 알린다.
    좌표가 똑같은 자리에는 딱지를 하나만 그린다(✓ 와 같은 방식). */
+/* 딱지가 유산 점에서 오른쪽으로 얼마나 비켜 있는가.
+   점은 반지름 10 + 테두리 4 라서 가운데에서 12px 까지 퍼진다.
+   10 이면 2px 쯤 살짝 겹친다 — 보기에 「유산에 달린 꼬리표」 같다. */
+const HM_FEST_DX = 10;
+
+/* 딱지 쪽지의 실제 너비(px).
+   말마다 다르다 — 「축제」 32, 「Festival」 52. 글자 수로 어림하면 어긋난다.
+   그래서 눈에 안 보이는 쪽지를 한 번 만들어 재고, 말별로 외워 둔다.
+   이 값이 있어야 축제 창을 「딱지 위」 한가운데에 띄울 수 있다. */
+const hmFestBadgeWCache = {};
+function hmFestBadgeW(t){
+  if(hmFestBadgeWCache[t] != null) return hmFestBadgeWCache[t];
+  let w = 16 + String(t).length * 9;   // 못 재면 쓰는 어림값
+  try{
+    const el = document.createElement('span');
+    el.className = 'fest-badge';
+    el.textContent = t;
+    el.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;';
+    document.body.appendChild(el);
+    const m = el.offsetWidth;
+    document.body.removeChild(el);
+    if(m > 0) w = m;
+  }catch(e){}
+  hmFestBadgeWCache[t] = w;
+  return w;
+}
+
 function makeFestBadgeIcon(){
   const t = (typeof hmT === 'function') ? hmT('festBadge') : '축제';
   /* 빈 칸 너비는 가장 긴 말(Festival)도 들어가게 넉넉히 잡는다.
      빈 칸은 눌러도 지나가므로(CSS pointer-events:none) 넓어도 지도를 가리지 않는다. */
   const w = 140;
+  const bw = hmFestBadgeW(t);
   return L.divIcon({
     html: '<span class="fest-badge">' + escapeHtml(t) + '</span>',
-    /* 딱지는 유산 점 「오른쪽 옆」에 나란히 둔다.
-       점은 반지름 10 + 테두리 4 라서 가운데에서 12px 까지 퍼진다.
-       그래서 16px 오른쪽부터 시작해 4px 틈을 두고, 점을 덮지 않는다.
-       (예전에는 10px 뿐이라 점을 덮었고, 유산을 누르려다 축제 창이 떴다.)
+    /* 딱지는 유산 점 「오른쪽 옆」에 나란히, 살짝 겹치게 둔다.
        세로는 점과 눈높이를 맞춘다(가운데 정렬, 높이 18의 절반인 9).
-       popupAnchor 는 축제 창이 점·딱지보다 위에서 열리게 한다. */
+
+       popupAnchor 가 왜 (10 + 쪽지너비/2) 만큼 오른쪽인가 —
+       이 표시의 「진짜 자리」는 유산 점이다. 쪽지 그림만 오른쪽으로 비켜 그린 것이다.
+       창은 그림이 아니라 진짜 자리에 붙으므로, 그냥 두면 꼬리가 유산 점을 가리킨다.
+       그래서 그림을 비켜 놓은 만큼 창도 같이 비켜 준다. 그래야 꼬리가 딱지를 가리킨다. */
     className: 'fest-badge-icon', iconSize:[w,18],
-    iconAnchor:[-16, 9], popupAnchor:[0,-24]
+    iconAnchor:[-HM_FEST_DX, 9],
+    popupAnchor:[Math.round(HM_FEST_DX + bw/2), -16]
   });
 }
 
@@ -2288,7 +2318,9 @@ function refreshFestMarks(){
     // 이 값이 .leaflet-popup-content 의 max-height 를 덮어써서 밀대가 하나만 생긴다.
     const fh = Math.max(320, Math.round((window.innerHeight || 700) * 0.6));
     bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300, maxHeight:fh, className:'festpop-popup'});
-    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[0,-14], opacity:0.92, className:'marker-tip'});
+    // 말풍선도 딱지 위를 가리키게 (창과 같은 만큼 오른쪽으로 비킨다)
+    const tw = hmFestBadgeW(hmT('festBadge'));
+    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[Math.round(HM_FEST_DX + tw/2), -8], opacity:0.92, className:'marker-tip'});
     festLayer.addLayer(bm);
   }
 }
