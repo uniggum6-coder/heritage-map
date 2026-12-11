@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v100 (2026-12-11)">
+  <meta name="hm-build" content="v101 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -170,6 +170,19 @@
   .fest-badge{background:#e8731a;color:#fff;font-size:10px;font-weight:700;line-height:1;
               padding:3px 6px;border-radius:9px;white-space:nowrap;
               box-shadow:0 1px 3px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.85);}
+  .fest-badge-icon{cursor:pointer;}
+  .fest-badge-icon:hover .fest-badge{background:#cf6214;}
+  /* 딱지를 눌렀을 때 뜨는 축제 창 */
+  .festpop-one{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #ece9e2;}
+  .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
+  .festpop-name{font-size:15px;font-weight:700;color:#1d2a2a;line-height:1.35;}
+  .festpop-when{font-size:12px;color:#8a6a4a;margin-top:3px;}
+  .festpop-desc{font-size:12.5px;line-height:1.55;color:#333;margin-top:7px;}
+  .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
+                background:#e8731a;color:#fff !important;text-decoration:none;font-size:12px;font-weight:700;}
+  .festpop-tel{display:inline-block;margin-top:9px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
+  .festpop-at{margin-top:12px;padding-top:9px;border-top:1px solid #ece9e2;font-size:12px;color:#6f6f69;}
+  .festpop-at b{color:#1f6f6b;cursor:pointer;border-bottom:1px solid #bcd6d4;font-weight:600;}
   /* 현장 인증 · 카카오맵 · 티맵 세 개가 좁은 팝업에서도 한 줄에 들어가야 하므로
      글자를 줄바꿈하지 않고(nowrap) 폭을 똑같이 나눠 갖게 한다 */
   .popup-map-btn{display:block;padding:8px 4px;background:var(--navy);color:#ffffff !important;text-align:center;text-decoration:none;border-radius:6px;font-size:11px;font-weight:700;flex:1 1 0;min-width:0;white-space:nowrap;}
@@ -964,7 +977,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v100 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v101 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1240,6 +1253,10 @@ const I18N = {
     festBadge: '축제',
     festWhen: '해마다 {m}월쯤',
     festCat: '축제가 있는 곳',
+    festSite: '축제 누리집 열기',
+    festTel: '전화로 물어보기',
+    festAt: '열리는 곳',
+    festMore: '유산 설명 보기',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
   },
@@ -1333,6 +1350,10 @@ const I18N = {
     festBadge: 'Festival',
     festWhen: 'every year around {m}',
     festCat: 'Places with a festival',
+    festSite: 'Open the festival website',
+    festTel: 'Call to ask',
+    festAt: 'Held at',
+    festMore: 'See the heritage description',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
   },
@@ -1426,6 +1447,10 @@ const I18N = {
     festBadge: '节庆',
     festWhen: '每年{m}月前后',
     festCat: '有节庆的地方',
+    festSite: '打开节庆官网',
+    festTel: '电话咨询',
+    festAt: '举办地点',
+    festMore: '查看遗产说明',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
   },
@@ -1519,6 +1544,10 @@ const I18N = {
     festBadge: '祭り',
     festWhen: '毎年{m}月ごろ',
     festCat: '祭りがある場所',
+    festSite: '祭りの公式サイトを開く',
+    festTel: '電話で問い合わせ',
+    festAt: '開催地',
+    festMore: '遺産の説明を見る',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
   }
@@ -2012,8 +2041,50 @@ function makeFestBadgeIcon(){
     className: 'fest-badge-icon', iconSize:[w,18], iconAnchor:[-10,16]
   });
 }
+
+/* 딱지를 눌렀을 때 뜨는 축제 창.
+   「축제」라고 적혀 있는데 눌러도 아무 일이 없으면 고장난 줄 안다.
+   그래서 딱지에도 창을 달아, 축제 이름·열리는 때·설명·누리집을 바로 보여 준다.
+   설명(d)은 공공데이터 「축제내용」 칸 그대로다. 우리가 지어낸 글이 아니다.
+   누리집이 없는 축제에는 전화번호를 대신 보여 준다. */
+function buildFestPopup(d, hid){
+  const fests = hmFest(d);
+  if(!fests) return '';
+  const body = fests.map(f => {
+    const when = hmFestWhen(f.m);
+    let go = '';
+    if(f.u){
+      go = `<a class="festpop-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(hmT('festSite'))} ↗</a>`;
+    }else if(f.t){
+      go = `<a class="festpop-tel" href="tel:${escapeHtml(String(f.t).replace(/[^0-9+]/g,''))}">☎ ${escapeHtml(f.t)}</a>`;
+    }
+    return `<div class="festpop-one">
+      <div class="festpop-name">${escapeHtml(f.n)}</div>
+      ${when ? '<div class="festpop-when">'+escapeHtml(when)+'</div>' : ''}
+      ${f.d ? '<div class="festpop-desc">'+escapeHtml(f.d)+'</div>' : ''}
+      ${go}
+    </div>`;
+  }).join('');
+  return `<div>
+    <span class="popup-cat" style="background:#e8731a">${escapeHtml(hmT('festBadge'))}</span>
+    ${body}
+    <div class="festpop-at">${escapeHtml(hmT('festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
+  </div>`;
+}
+
+/* 축제 창에서 「열리는 곳」을 누르면 그 유산 창으로 넘어간다 */
+window.hmOpenHeritage = function(hid){
+  const m = markerByHid[hid];
+  if(!m) return;
+  try{ map.closePopup(); }catch(e){}
+  if(m.openPopup) m.openPopup();
+};
 function refreshFestMarks(){
   if(!festLayer || !festSpotLayer) return;
+  // 축제 창이 열려 있으면 건드리지 않는다. 지우면 보던 창이 닫혀 버린다.
+  let openOnFest = false;
+  festLayer.eachLayer(function(m){ if(m.isPopupOpen && m.isPopupOpen()) openOnFest = true; });
+  if(openOnFest) return;
   festLayer.clearLayers();
   /* 전국 보기(작게 축소한 상태)에서는 딱지끼리 서로 겹쳐 글자가 안 읽힌다.
      그래서 평소에는 조금 당겨 봤을 때(9단계 이상)부터 딱지를 띄운다.
@@ -2026,11 +2097,14 @@ function refreshFestMarks(){
   festSpotLayer.eachLayer(function(m){
     if(!m._d) return;
     const key = m._d.la.toFixed(6) + ',' + m._d.lo.toFixed(6);
-    if(!bySpot[key]) bySpot[key] = { la: m._d.la, lo: m._d.lo };
+    if(!bySpot[key]) bySpot[key] = { la: m._d.la, lo: m._d.lo, d: m._d, hid: m._hid };
   });
   for(const key in bySpot){
     const sp = bySpot[key];
-    festLayer.addLayer(L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:false, zIndexOffset:350}));
+    const bm = L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:true, zIndexOffset:350});
+    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300});
+    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[0,-6], opacity:0.92, className:'marker-tip'});
+    festLayer.addLayer(bm);
   }
 }
 window.refreshFestMarks = refreshFestMarks;
@@ -2248,9 +2322,14 @@ function initMap(){
   // 전국 지도에서도 「축제」 딱지가 보여야 하기 때문이다.
   festSpotLayer = L.layerGroup().addTo(map);
   festLayer = L.layerGroup().addTo(map);
-  // 확대/이동으로 묶음이 풀리거나 접힐 때마다 ✓ 와 축제 딱지 자리를 다시 계산
-  map.on('zoomend moveend', function(){ refreshVisitedMarks(); refreshFestMarks(); });
-  clusterGroup.on('animationend', function(){ refreshVisitedMarks(); refreshFestMarks(); });
+  // 확대/이동으로 묶음이 풀리거나 접힐 때마다 ✓ 자리를 다시 계산
+  map.on('zoomend moveend', function(){ refreshVisitedMarks(); });
+  clusterGroup.on('animationend', function(){ refreshVisitedMarks(); });
+  /* 축제 딱지는 지도를 끌 때마다 다시 그릴 까닭이 없다. 자리는 Leaflet 이 알아서 옮겨 준다.
+     예전에는 moveend 마다 다시 그렸는데, 딱지를 누르면 창이 열리면서 지도가 살짝 움직이고
+     → moveend 가 나고 → 딱지를 지웠다 다시 그려서 → 방금 연 창이 사라졌다.
+     이제 확대 단계가 바뀔 때만 다시 그린다(9단계 아래에서는 딱지를 감추기 때문). */
+  map.on('zoomend', function(){ refreshFestMarks(); });
 
   // ---- 내 위치 표시 (로그인 여부와 무관, 저장 없이 화면에만 표시) ----
   // 실시간으로 위치를 계속 추적(watchPosition)하면서, 실제 이동 속도를 계산해
