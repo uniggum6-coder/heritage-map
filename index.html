@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v119 (2026-12-11)">
+  <meta name="hm-build" content="v120 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -172,10 +172,10 @@
   .fest-badge{background:#f0d5b4;color:#8a5520;font-size:10px;font-weight:700;line-height:1;
               padding:3px 6px;border-radius:9px;white-space:nowrap;
               box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.9);}
-  /* 딱지가 유산 점 한가운데 위에 오도록, 넉넉한 빈 칸을 두고 그 안에서 가운데 맞춤.
-     글자 길이로 너비를 어림하면 말(한국어·영어·중국어·일본어)마다 어긋난다.
-     빈 칸은 눌러도 지나가게 두고, 살구빛 쪽지만 눌리게 한다. */
-  .fest-badge-icon{cursor:pointer;display:flex;justify-content:center;align-items:flex-start;
+  /* 딱지는 유산 점 「옆」에 둔다. 빈 칸을 넉넉히 두고 그 안에서 왼쪽에 붙인다.
+     글자 길이로 너비를 어림하면 말(한국어·영어·중국어·일본어)마다 어긋나기 때문이다.
+     빈 칸은 눌러도 지나가게 두고(pointer-events), 살구빛 쪽지만 눌리게 한다. */
+  .fest-badge-icon{cursor:pointer;display:flex;justify-content:flex-start;align-items:center;
                    background:none;border:none;}
   /* 선택자를 두 겹으로 쓴 까닭: leaflet 이 .leaflet-marker-icon.leaflet-interactive 로
      pointer-events:auto 를 걸어 두어서, 한 겹짜리 규칙은 밀린다. */
@@ -199,6 +199,8 @@
   .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
   .festpop-name{font-size:15px;font-weight:700;color:#1d2a2a;line-height:1.35;}
   .festpop-when{font-size:12px;color:#8a6a4a;margin-top:3px;}
+  /* 축제가 열리는 곳 주소. 유산 주소와 다를 수 있어서(시내 행사장 등) 따로 보여 준다. */
+  .festpop-addr{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;}
   .festpop-desc{font-size:12.5px;line-height:1.55;color:#333;margin-top:7px;}
   .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
                 background:#f0d5b4;color:#7a4a18 !important;text-decoration:none;font-size:12px;font-weight:700;
@@ -1043,7 +1045,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v119 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v120 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2193,19 +2195,19 @@ window.refreshVisitedMarks = refreshVisitedMarks;
    좌표가 똑같은 자리에는 딱지를 하나만 그린다(✓ 와 같은 방식). */
 function makeFestBadgeIcon(){
   const t = (typeof hmT === 'function') ? hmT('festBadge') : '축제';
-  /* 빈 칸 너비는 가장 긴 말(Festival)도 들어가게 넉넉히 잡고, 그 안에서 가운데 맞춘다.
+  /* 빈 칸 너비는 가장 긴 말(Festival)도 들어가게 넉넉히 잡는다.
      빈 칸은 눌러도 지나가므로(CSS pointer-events:none) 넓어도 지도를 가리지 않는다. */
   const w = 140;
   return L.divIcon({
     html: '<span class="fest-badge">' + escapeHtml(t) + '</span>',
-    /* 딱지는 유산 점 「바로 위」에 띄운다.
+    /* 딱지는 유산 점 「오른쪽 옆」에 나란히 둔다.
        점은 반지름 10 + 테두리 4 라서 가운데에서 12px 까지 퍼진다.
-       그래서 딱지 아래쪽을 16px 위에 두어 점을 가리지 않게 한다.
-       (예전에는 오른쪽으로 10px 만 비켜 두어 점을 덮었고,
-        그 바람에 유산을 누르려다 축제 창이 뜨는 일이 생겼다.)
-       popupAnchor 는 축제 창이 딱지보다 더 위에서 열리게 한다. */
+       그래서 16px 오른쪽부터 시작해 4px 틈을 두고, 점을 덮지 않는다.
+       (예전에는 10px 뿐이라 점을 덮었고, 유산을 누르려다 축제 창이 떴다.)
+       세로는 점과 눈높이를 맞춘다(가운데 정렬, 높이 18의 절반인 9).
+       popupAnchor 는 축제 창이 점·딱지보다 위에서 열리게 한다. */
     className: 'fest-badge-icon', iconSize:[w,18],
-    iconAnchor:[Math.round(w/2), 34], popupAnchor:[0,-36]
+    iconAnchor:[-16, 9], popupAnchor:[0,-24]
   });
 }
 
@@ -2238,6 +2240,7 @@ function buildFestPopup(d, hid){
       <div class="festpop-name">${escapeHtml(f.n)}</div>
       ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
              : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
+      ${f.a ? '<div class="festpop-addr">'+escapeHtml(f.a)+'</div>' : ''}
       ${pic}
       ${f.d ? '<div class="festpop-desc">'+escapeHtml(f.d)+'</div>' : ''}
       <div class="festpop-btns">${btns.join('')}</div>
@@ -2285,7 +2288,7 @@ function refreshFestMarks(){
     // 이 값이 .leaflet-popup-content 의 max-height 를 덮어써서 밀대가 하나만 생긴다.
     const fh = Math.max(320, Math.round((window.innerHeight || 700) * 0.6));
     bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300, maxHeight:fh, className:'festpop-popup'});
-    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[0,-36], opacity:0.92, className:'marker-tip'});
+    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[0,-14], opacity:0.92, className:'marker-tip'});
     festLayer.addLayer(bm);
   }
 }
