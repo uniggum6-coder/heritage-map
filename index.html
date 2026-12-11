@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v122 (2026-12-11)">
+  <meta name="hm-build" content="v123 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -231,6 +231,7 @@
   .festpop-when{font-size:12px;color:#8a6a4a;margin-top:3px;}
   /* 축제가 열리는 곳 주소. 유산 주소와 다를 수 있어서(시내 행사장 등) 따로 보여 준다. */
   .festpop-addr{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;}
+  .festpop-go{margin-top:7px;}
   .festpop-desc{font-size:12.5px;line-height:1.55;color:#333;margin-top:7px;}
   .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
                 background:#f0d5b4;color:#7a4a18 !important;text-decoration:none;font-size:12px;font-weight:700;
@@ -1075,7 +1076,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v122 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v123 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2314,11 +2315,20 @@ function buildFestPopup(d, hid){
     const pic = f.img
       ? `<img class="festpop-img" src="${escapeHtml(String(f.img).replace(/^http:\/\//i,'https://'))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`
       : '';
+    /* 길찾기 — 유산이 아니라 「축제가 열리는 곳」으로 간다.
+       문경찻사발축제처럼 유산에서 2.8km 떨어진 시내 행사장에서 열리는 축제가 있어서,
+       유산 좌표로 보내면 엉뚱한 곳에 내린다. 바로 위에 적힌 주소와 같은 자리다.
+       티맵은 앱 전용 주소라 컴퓨터에서는 hmTmapClick 이 막고 안내만 띄운다(유산 창과 같다). */
+    const go = (f.la && f.lo) ? `<div class="popup-btn-row festpop-go">
+        <a class="popup-map-btn" href="https://map.kakao.com/link/to/${encodeURIComponent(f.n)},${f.la},${f.lo}" target="_blank" rel="noopener">${escapeHtml(hmT('kakaoBtn'))}</a>
+        <a class="popup-map-btn" href="tmap://route?goalname=${encodeURIComponent(f.n)}&goalx=${f.lo}&goaly=${f.la}" onclick="return window.hmTmapClick();">${escapeHtml(hmT('tmapBtn'))}</a>
+      </div>` : '';
     return `<div class="festpop-one">
       <div class="festpop-name">${escapeHtml(hmUnent(f.n))}</div>
       ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
              : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
       ${f.a ? '<div class="festpop-addr">'+escapeHtml(hmUnent(f.a))+'</div>' : ''}
+      ${go}
       ${pic}
       ${f.d ? '<div class="festpop-desc">'+escapeHtml(hmUnent(f.d))+'</div>' : ''}
       <div class="festpop-btns">${btns.join('')}</div>
