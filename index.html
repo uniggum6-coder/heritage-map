@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v121 (2026-12-11)">
+  <meta name="hm-build" content="v122 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -187,13 +187,43 @@
      .leaflet-popup-content 가 이미 max-height 와 overflow 를 가지고 있어서,
      여기에 또 걸면 밀대가 두 줄로 겹쳐 보인다. 긴 글은 바깥 창이 알아서 담는다.
      대신 축제 창은 사진까지 들어가 기니, 창을 열 때 바깥 창의 높이를 늘려 준다. */
-  .festpop-wrap{}
+  /* 아래쪽에 「아래로 밀어 보세요」 쪽지가 얹히므로 그만큼 자리를 비워 둔다. */
+  .festpop-wrap{padding-bottom:22px;}
   /* 축제 창만 높이 제한을 푼다.
      .leaflet-popup-content 에 걸린 max-height:320px 가 Leaflet 이 넣어 주는 높이를
      도로 눌러 버려서, 사진이 든 창이 320px 로 잘리고 밀대가 생겼다.
      이 창에서는 그 제한을 없애고 Leaflet 이 정한 높이를 그대로 쓴다. */
   .festpop-popup .leaflet-popup-content{max-height:none;overflow:visible;}
-  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled{overflow-y:auto;}
+  /* 글이 길어 잘릴 때만 밀대가 생긴다. 가로 밀대는 필요 없으니 막는다. */
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled{overflow-y:auto;overflow-x:hidden;}
+  /* 밀대를 눈에 보이게 한다.
+     브라우저 기본 밀대는 가늘고 밀 때만 잠깐 나타나서, 글이 잘린 줄 모르고 지나친다.
+     살구빛으로 또렷하게 그려 「아래 더 있다」를 알린다. (크롬·엣지·사파리) */
+  /* scrollbar-width / scrollbar-color (표준 속성)은 쓰지 않는다.
+     크롬은 그 둘 중 하나라도 있으면 ::-webkit-scrollbar 를 통째로 무시하고
+     「떠 있는 밀대(overlay)」를 쓴다. 떠 있는 밀대는 밀 때만 잠깐 보여서
+     글이 잘린 줄 모른다. 그래서 webkit 쪽만 쓴다. */
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled::-webkit-scrollbar{width:9px;}
+  /* 그래도 요즘 크롬은 밀대를 띄워 그려서 눈에 잘 안 띈다.
+     그래서 밀대에 기대지 않고, 「아래 더 있다」를 직접 알린다 —
+     창 아래쪽을 하얗게 흐리고 살구빛 쪽지를 얹는다. 끝까지 밀면 사라진다. */
+  .festpop-popup .leaflet-popup-content-wrapper{position:relative;}
+  .festpop-popup.festpop-more .leaflet-popup-content-wrapper::after{
+      content:'';position:absolute;left:2px;right:2px;bottom:2px;height:40px;border-radius:0 0 11px 11px;
+      background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.97));
+      pointer-events:none;z-index:1;}
+  .festpop-more-tip{display:none;}
+  .festpop-popup.festpop-more .festpop-more-tip{
+      display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:9px;
+      background:#c9a87c;color:#fff;font-size:11px;font-weight:700;letter-spacing:-0.2px;
+      padding:4px 11px;border-radius:11px;white-space:nowrap;
+      box-shadow:0 1px 4px rgba(0,0,0,.28);pointer-events:none;z-index:2;}
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled::-webkit-scrollbar-track{
+      background:#f3ece2;border-radius:5px;}
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled::-webkit-scrollbar-thumb{
+      background:#c9a87c;border-radius:5px;border:2px solid #f3ece2;}
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled::-webkit-scrollbar-thumb:hover{
+      background:#b08f63;}
   .festpop-img{width:100%;height:auto;display:block;border-radius:8px;margin-top:9px;background:#f0ece4;}
   .festpop-one{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #ece9e2;}
   .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
@@ -1045,7 +1075,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v121 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v122 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1331,6 +1361,7 @@ const I18N = {
     festAllMonths: '모두 보기',
     festPickHint: '달을 고르거나 「모두 보기」를 누르세요',
     festMonthNote: '2026년 12월에 받은 공공데이터 기준입니다. 축제마다 열린 해와 날짜는 눌러서 보세요.',
+    festMoreBelow: '아래로 밀어 보세요 ↓',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
   },
@@ -1434,6 +1465,7 @@ const I18N = {
     festAllMonths: 'Show all',
     festPickHint: 'Pick a month, or tap “Show all”',
     festMonthNote: 'Based on open data downloaded in December 2026. Tap a festival for its year and dates.',
+    festMoreBelow: 'Scroll down for more ↓',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
   },
@@ -1537,6 +1569,7 @@ const I18N = {
     festAllMonths: '显示全部',
     festPickHint: '请选择月份，或点击「显示全部」',
     festMonthNote: '以2026年12月下载的公共数据为准。各节庆的年份与日期请点击查看。',
+    festMoreBelow: '向下滑动查看更多 ↓',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
   },
@@ -1640,6 +1673,7 @@ const I18N = {
     festAllMonths: 'すべて表示',
     festPickHint: '月を選ぶか「すべて表示」を押してください',
     festMonthNote: '2026年12月に取得した公共データに基づきます。祭りごとの年と日付はタップしてご確認ください。',
+    festMoreBelow: '下にスクロールできます ↓',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
   }
@@ -2246,6 +2280,20 @@ function makeFestBadgeIcon(){
    그래서 딱지에도 창을 달아, 축제 이름·열리는 때·설명·누리집을 바로 보여 준다.
    설명(d)은 공공데이터 「축제내용」 칸 그대로다. 우리가 지어낸 글이 아니다.
    누리집이 없는 축제에는 전화번호를 대신 보여 준다. */
+/* 공공데이터 글에 &apos; 같은 꼴이 그대로 섞여 들어온다(22군데).
+   우리가 escapeHtml 로 한 번 더 감싸면 화면에 「&apos;」 글자 그대로 나온다.
+   그래서 먼저 제 글자(')로 돌려놓고, 그 다음에 escapeHtml 한다. */
+function hmUnent(s){
+  if(s == null) return s;
+  const t = String(s);
+  if(t.indexOf('&') < 0) return t;
+  try{
+    const box = document.createElement('textarea');
+    box.innerHTML = t;              // textarea 안에서는 스크립트가 돌지 않는다
+    return box.value;
+  }catch(e){ return t; }
+}
+
 function buildFestPopup(d, hid){
   const fests = hmFest(d);
   if(!fests) return '';
@@ -2267,12 +2315,12 @@ function buildFestPopup(d, hid){
       ? `<img class="festpop-img" src="${escapeHtml(String(f.img).replace(/^http:\/\//i,'https://'))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`
       : '';
     return `<div class="festpop-one">
-      <div class="festpop-name">${escapeHtml(f.n)}</div>
+      <div class="festpop-name">${escapeHtml(hmUnent(f.n))}</div>
       ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
              : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
-      ${f.a ? '<div class="festpop-addr">'+escapeHtml(f.a)+'</div>' : ''}
+      ${f.a ? '<div class="festpop-addr">'+escapeHtml(hmUnent(f.a))+'</div>' : ''}
       ${pic}
-      ${f.d ? '<div class="festpop-desc">'+escapeHtml(f.d)+'</div>' : ''}
+      ${f.d ? '<div class="festpop-desc">'+escapeHtml(hmUnent(f.d))+'</div>' : ''}
       <div class="festpop-btns">${btns.join('')}</div>
       ${tel}
     </div>`;
@@ -2547,6 +2595,35 @@ function initMap(){
      → moveend 가 나고 → 딱지를 지웠다 다시 그려서 → 방금 연 창이 사라졌다.
      이제 확대 단계가 바뀔 때만 다시 그린다(9단계 아래에서는 딱지를 감추기 때문). */
   map.on('zoomend', function(){ refreshFestMarks(); });
+
+  /* 축제 창에 「아래로 밀어 보세요」 알림.
+     글이 길면 창 안에서 잘리는데, 요즘 크롬은 밀대를 띄워 그려서 밀 때만 잠깐 보인다.
+     그래서 잘린 줄 모르고 그냥 닫는 일이 생긴다. 밀대에 기대지 말고 직접 알린다.
+     끝까지 밀면 알림이 사라진다. */
+  map.on('popupopen', function(e){
+    let el = null;
+    try{ el = e.popup.getElement(); }catch(err){}
+    if(!el || !el.classList || !el.classList.contains('festpop-popup')) return;
+    const box = el.querySelector('.leaflet-popup-content');
+    const wrap = el.querySelector('.leaflet-popup-content-wrapper');
+    if(!box || !wrap) return;
+    let tip = el.querySelector('.festpop-more-tip');
+    if(!tip){
+      tip = document.createElement('div');
+      tip.className = 'festpop-more-tip';
+      wrap.appendChild(tip);
+    }
+    tip.textContent = hmT('festMoreBelow');
+    const upd = function(){
+      const more = (box.scrollHeight - box.scrollTop - box.clientHeight) > 8;
+      el.classList.toggle('festpop-more', more);
+    };
+    box.addEventListener('scroll', upd, {passive:true});
+    // 사진이 늦게 들어오면 길이가 바뀐다. 조금 뒤 한 번 더 본다.
+    upd();
+    setTimeout(upd, 400);
+    setTimeout(upd, 1500);
+  });
 
   // ---- 내 위치 표시 (로그인 여부와 무관, 저장 없이 화면에만 표시) ----
   // 실시간으로 위치를 계속 추적(watchPosition)하면서, 실제 이동 속도를 계산해
