@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v101 (2026-12-11)">
+  <meta name="hm-build" content="v102 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -167,11 +167,13 @@
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
   .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
   /* 지도 위 점에 얹는 주황 「축제」 딱지 */
-  .fest-badge{background:#e8731a;color:#fff;font-size:10px;font-weight:700;line-height:1;
+  /* 살구빛 파스텔. 갈래 빛깔(빨강·파랑·초록) 어느 것과도 겹치지 않으면서
+     지도 위에서 튀지 않는다. 글씨는 짙은 갈색이라야 읽힌다. */
+  .fest-badge{background:#f0d5b4;color:#8a5520;font-size:10px;font-weight:700;line-height:1;
               padding:3px 6px;border-radius:9px;white-space:nowrap;
-              box-shadow:0 1px 3px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.85);}
+              box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.9);}
   .fest-badge-icon{cursor:pointer;}
-  .fest-badge-icon:hover .fest-badge{background:#cf6214;}
+  .fest-badge-icon:hover .fest-badge{background:#e6c59b;}
   /* 딱지를 눌렀을 때 뜨는 축제 창 */
   .festpop-one{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #ece9e2;}
   .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
@@ -179,7 +181,8 @@
   .festpop-when{font-size:12px;color:#8a6a4a;margin-top:3px;}
   .festpop-desc{font-size:12.5px;line-height:1.55;color:#333;margin-top:7px;}
   .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
-                background:#e8731a;color:#fff !important;text-decoration:none;font-size:12px;font-weight:700;}
+                background:#f0d5b4;color:#7a4a18 !important;text-decoration:none;font-size:12px;font-weight:700;
+                border:1px solid #e2c3a0;}
   .festpop-tel{display:inline-block;margin-top:9px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
   .festpop-at{margin-top:12px;padding-top:9px;border-top:1px solid #ece9e2;font-size:12px;color:#6f6f69;}
   .festpop-at b{color:#1f6f6b;cursor:pointer;border-bottom:1px solid #bcd6d4;font-weight:600;}
@@ -977,7 +980,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v101 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v102 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2066,7 +2069,7 @@ function buildFestPopup(d, hid){
     </div>`;
   }).join('');
   return `<div>
-    <span class="popup-cat" style="background:#e8731a">${escapeHtml(hmT('festBadge'))}</span>
+    <span class="popup-cat" style="background:#f0d5b4;color:#8a5520">${escapeHtml(hmT('festBadge'))}</span>
     ${body}
     <div class="festpop-at">${escapeHtml(hmT('festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
   </div>`;
@@ -2897,15 +2900,15 @@ function populateFilters(){
     if(festCount > 0){
       const fh = document.createElement('div');
       fh.className = 'group-heading';
-      fh.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#fdf3ea;';
+      fh.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#fbf3ea;';
       fh.innerHTML =
         '<input type="checkbox" id="festOnlyChk" style="width:16px;height:16px;flex:none;cursor:pointer;">'
       + '<span class="fest-badge" style="flex:none;"><span data-i18n="festBadge">' + escapeHtml(hmT('festBadge')) + '</span></span>'
       + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>';
       catList.appendChild(fh);
       const fchk = fh.querySelector('#festOnlyChk');
-      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); });
-      fchk.addEventListener('change', () => applyFilters());
+      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); hmCollapseAfterPick(); });
+      fchk.addEventListener('change', () => { applyFilters(); hmCollapseAfterPick(); });
     }
   }
 
@@ -2919,6 +2922,7 @@ function populateFilters(){
     }
     syncGroupCheckboxState(chk.dataset.group);
     applyFilters();
+    hmCollapseAfterPick();
   }));
   // 동물/식물 상위 체크박스: 자기 하위 항목(서식지·자생지)을 함께 켜고 끈다.
   document.querySelectorAll('.natParentChk').forEach(pchk => pchk.addEventListener('change', () => {
@@ -2931,6 +2935,7 @@ function populateFilters(){
       syncGroupCheckboxState(natChk.dataset.group);
     }
     applyFilters();
+    hmCollapseAfterPick();
   }));
   // 하위 항목이 바뀌면 상위(동물/식물) 체크박스 상태도 맞춰준다.
   function syncNatParents(){
@@ -2951,6 +2956,7 @@ function populateFilters(){
       syncGroupCheckboxState(natChk.dataset.group);
     }
     applyFilters();
+    hmCollapseAfterPick();
   }));
   document.querySelectorAll('.groupChk').forEach(gchk => gchk.addEventListener('change', () => {
     const group = gchk.dataset.group;
@@ -2964,6 +2970,7 @@ function populateFilters(){
     }
     gchk.indeterminate = false;
     applyFilters();
+    hmCollapseAfterPick();
   }));
 }
 
@@ -3232,6 +3239,23 @@ function hmCollapseAside(){
   if(toggle) toggle.textContent = '\u25b6';
   return 300;
 }
+
+/* \uac08\ub798\ub97c \uccb4\ud06c\ud558\uba74 \uc67c\ucabd \ucc3d\uc774 \uc606\uc73c\ub85c \ub4e4\uc5b4\uac00\uace0 \uc9c0\ub3c4\uac00 \ub4dc\ub7ec\ub098\uac8c \ud55c\ub2e4.
+   \ub3cb\ubcf4\uae30(\uac80\uc0c9)\ub97c \ub204\ub97c \ub54c\uc640 \uac19\uc740 \ub3d9\uc791\uc774\ub2e4. \uccb4\ud06c\ub9cc \ud558\uace0 \uc9c0\ub3c4\ub97c \ubabb \ubcf4\uba74 \ud5db\uc77c\uc774\ub2c8\uae4c.
+   \uce78\uc744 \uc5ec\ub7ec \uac1c \uc787\ub530\ub77c \ucf24 \uc218 \uc788\uc73c\ubbc0\ub85c \uc7a0\uae50(0.7\ucd08) \uae30\ub2e4\ub838\ub2e4\uac00 \ud55c \ubc88\ub9cc \uc811\ub294\ub2e4.
+   \ub113\uc740 \ud654\uba74(900px \uc774\uc0c1)\uc5d0\uc11c\ub294 \ucc3d\uc774 \uc9c0\ub3c4\ub97c \uac00\ub9ac\uc9c0 \uc54a\uc73c\ubbc0\ub85c \uc811\uc9c0 \uc54a\ub294\ub2e4. */
+let hmPickTimer = null;
+function hmCollapseAfterPick(){
+  if(window.innerWidth >= 900) return;
+  if(hmPickTimer) clearTimeout(hmPickTimer);
+  hmPickTimer = setTimeout(function(){
+    // \ubaa8\ub450 \uaebc \ub193\uc740 \uc0c1\ud0dc\ub77c\uba74 \uc9c0\ub3c4\uc5d0 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc73c\ubbc0\ub85c \uc811\uc9c0 \uc54a\ub294\ub2e4.
+    if(!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked')) return;
+    const wait = hmCollapseAside();
+    setTimeout(function(){ try{ if(map) map.invalidateSize(); }catch(e){} }, wait + 80);
+  }, 700);
+}
+window.hmCollapseAfterPick = hmCollapseAfterPick;
 
 /* 내 위치와 고른 목적지를 잇는 점선. 어느 쪽이 나고 어느 방향인지 바로 보이게 한다. */
 let nearLineLayer = null;
