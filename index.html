@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v105 (2026-12-11)">
+  <meta name="hm-build" content="v109 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -995,7 +995,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v105 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v109 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1276,9 +1276,9 @@ const I18N = {
     festAt: '열리는 곳',
     festMore: '유산 설명 보기',
     festDates: '{y}년에는 {range}',
-    festFind: '{y}년 날짜 찾기',
-    festPickMonth: '언제 가 볼까 — 달을 고르세요',
-    festAllMonths: '달 가리지 않고 모두 보기',
+    festFind: '네이버에서 {y}년 날짜 찾기',
+    festPickMonth: '언제 가 볼까',
+    festAllMonths: '모두 보기',
     festMonthNote: '2026년 12월에 받은 공공데이터 기준입니다. 축제마다 열린 해와 날짜는 눌러서 보세요.',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
@@ -1378,9 +1378,9 @@ const I18N = {
     festAt: 'Held at',
     festMore: 'See the heritage description',
     festDates: 'In {y}: {range}',
-    festFind: 'Find the {y} dates',
-    festPickMonth: 'When to go — pick a month',
-    festAllMonths: 'Show every month',
+    festFind: 'Search Naver for {y} dates',
+    festPickMonth: 'When to go',
+    festAllMonths: 'Show all',
     festMonthNote: 'Based on open data downloaded in December 2026. Tap a festival for its year and dates.',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
@@ -1480,9 +1480,9 @@ const I18N = {
     festAt: '举办地点',
     festMore: '查看遗产说明',
     festDates: '{y}年：{range}',
-    festFind: '查找{y}年日期',
-    festPickMonth: '什么时候去 — 请选择月份',
-    festAllMonths: '显示全部月份',
+    festFind: '在Naver查找{y}年日期',
+    festPickMonth: '什么时候去',
+    festAllMonths: '显示全部',
     festMonthNote: '以2026年12月下载的公共数据为准。各节庆的年份与日期请点击查看。',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
@@ -1582,9 +1582,9 @@ const I18N = {
     festAt: '開催地',
     festMore: '遺産の説明を見る',
     festDates: '{y}年は{range}',
-    festFind: '{y}年の日程を調べる',
-    festPickMonth: 'いつ行こうか — 月を選んでください',
-    festAllMonths: 'すべての月を表示',
+    festFind: 'Naverで{y}年の日程を調べる',
+    festPickMonth: 'いつ行こうか',
+    festAllMonths: 'すべて表示',
     festMonthNote: '2026年12月に取得した公共データに基づきます。祭りごとの年と日付はタップしてご確認ください。',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
@@ -2156,10 +2156,11 @@ function buildFestPopup(d, hid){
     const dates = hmFestDates(f);
     /* 날짜 찾기는 세 겹이다.
        ① 자료에 적힌 날짜(해를 밝혀서) ② 축제 누리집 ③ 네이버에서 올해 날짜 찾기
-       ③ 은 모든 축제에 붙인다. 누리집이 있어도 올해 날짜는 거기가 더 빠를 때가 있다. */
+       ③ 은 누리집이 없는 축제에만 붙인다. 누리집이 있으면 거기가 가장 정확하므로,
+       단추를 둘씩 늘어놓아 어디를 눌러야 할지 헷갈리게 하지 않는다. */
     const btns = [];
     if(f.u) btns.push(`<a class="festpop-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(hmT('festSite'))} ↗</a>`);
-    btns.push(`<a class="festpop-find" href="${escapeHtml(hmFestSearchUrl(f.n))}" target="_blank" rel="noopener">${escapeHtml(hmFestFindLabel())} ↗</a>`);
+    else    btns.push(`<a class="festpop-find" href="${escapeHtml(hmFestSearchUrl(f.n))}" target="_blank" rel="noopener">${escapeHtml(hmFestFindLabel())} ↗</a>`);
     const tel = f.t ? `<a class="festpop-tel" href="tel:${escapeHtml(String(f.t).replace(/[^0-9+]/g,''))}">☎ ${escapeHtml(f.t)}</a>` : '';
     return `<div class="festpop-one">
       <div class="festpop-name">${escapeHtml(f.n)}</div>
@@ -3024,16 +3025,15 @@ function populateFilters(){
         + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
             '<button type="button" class="fest-mon" data-mon="' + m + '">' + escapeHtml(hmMonthLabel(m)) + '</button>').join('')
         + '</div>'
-        + '<button type="button" class="fest-mon-all" id="festMonthAll" data-i18n="festAllMonths">' + escapeHtml(hmT('festAllMonths')) + '</button>'
         + '<div class="fest-month-note" data-i18n="festMonthNote">' + escapeHtml(hmT('festMonthNote')) + '</div>';
       catList.appendChild(mw);
 
+      /* 「모두 보기」 단추는 두지 않는다. 고른 달을 다시 눌러 모두 풀면 저절로 전부 보이고,
+         「축제가 있는 곳」 체크를 끄면 고른 달도 같이 풀리기 때문이다. */
       function paintMonths(){
         mw.querySelectorAll('.fest-mon').forEach(btn => {
           btn.classList.toggle('on', hmFestMonthSel.has(+btn.dataset.mon));
         });
-        const all = document.getElementById('festMonthAll');
-        if(all) all.classList.toggle('on', hmFestMonthSel.size === 0);
       }
       mw.querySelectorAll('.fest-mon').forEach(btn => btn.addEventListener('click', () => {
         const m = +btn.dataset.mon;
@@ -3044,8 +3044,9 @@ function populateFilters(){
         applyFilters();
         hmCollapseAfterPick();
       }));
-      mw.querySelector('#festMonthAll').addEventListener('click', () => {
-        hmFestMonthSel.clear(); paintMonths(); applyFilters();
+      // 「축제가 있는 곳」 체크를 끄면 골라 둔 달도 같이 푼다.
+      fchk.addEventListener('change', () => {
+        if(!fchk.checked && hmFestMonthSel.size){ hmFestMonthSel.clear(); paintMonths(); applyFilters(); }
       });
       paintMonths();
     }
@@ -3381,28 +3382,22 @@ function hmCollapseAside(){
   return 300;
 }
 
-/* \uc67c\ucabd \ucc3d\uc744 \uc5ec\ub2eb\uc744 \ub54c \u300c\ubcf4\ub358 \uc790\ub9ac\u300d\uac00 \uc606\uc73c\ub85c \ubc00\ub9ac\uc9c0 \uc54a\uac8c \ud55c\ub2e4.
+/* \uc67c\ucabd \ucc3d\uc744 \uc5ec\ub2eb\uc744 \ub54c \uc9c0\ub3c4\ub97c \u300c\uac00\uc6b4\ub370 \uace0\uc815\u300d\uc73c\ub85c \ub454\ub2e4.
 
-   \uc65c \ubc00\ub9ac\ub294\uac00. \ucc3d\uc774 \uc811\ud788\uba74 \uc9c0\ub3c4 \uce78\uc758 \uc67c\ucabd \ubaa8\uc11c\ub9ac\uac00 300px \uc67c\ucabd\uc73c\ub85c \uac04\ub2e4.
-   \uadf8\ub300\ub85c \ub450\uba74 Leaflet \uc774 \uc5b4\ub5bb\uac8c \ud558\ub4e0 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc6c0\uc9c1\uc778\ub2e4. \uc7ac \ubcf4\uba74 \uc774\ub807\ub2e4.
-     \u00b7 invalidateSize()            \u2192 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc67c\ucabd\uc73c\ub85c 150px \ubc00\ub9bc
-     \u00b7 invalidateSize({pan:false}) \u2192 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc67c\ucabd\uc73c\ub85c 300px \ubc00\ub9bc
-   \uadf8\ub798\uc11c \ubaa8\uc11c\ub9ac\uac00 \uc6c0\uc9c1\uc778 \ub9cc\ud07c(dx) \uc9c0\ub3c4\ub97c \ub418\ub3cc\ub824 \uc900\ub2e4. \uadf8\ub7ec\uba74 0px, \uc989 \uc81c\uc790\ub9ac\ub2e4.
-   \ucc3d\uc744 \ub2e4\uc2dc \ud3bc \ub54c\ub3c4 \ubd80\ud638\ub9cc \ubc14\ub014 \ubfd0 \ub611\uac19\uc774 \ub9de\ub294\ub2e4.
+   \ucc3d\uc774 \uc811\ud788\uba74 \uc9c0\ub3c4 \uce78\uc774 \ub113\uc5b4\uc9c4\ub2e4. \uadf8\ub54c \ud560 \uc218 \uc788\ub294 \uc77c\uc774 \ub450 \uac00\uc9c0\ubfd0\uc774\ub2e4.
+     \u2460 \ubcf4\ub358 \uc790\ub9ac\ub97c \uadf8 \ud654\uba74 \uc790\ub9ac\uc5d0 \uadf8\ub300\ub85c \ubd99\uc5ec \ub454\ub2e4
+        \u2192 \ub113\uc5b4\uc9c4 \uce78\uc5d0\uc11c\ub294 \ubcf4\ub358 \ub370\uac00 \ud55c\ucabd\uc73c\ub85c \uce58\uc6b0\uccd0 \ubcf4\uc778\ub2e4
+     \u2461 \uc9c0\ub3c4\uc758 \ud55c\uac00\uc6b4\ub370\ub97c \uce78\uc758 \ud55c\uac00\uc6b4\ub370\uc5d0 \ub9de\ucd98\ub2e4
+        \u2192 \ubcf4\ub358 \ub370\uac00 \uac00\uc6b4\ub370\ub85c \uc62e\uaca8 \uc628\ub2e4
+   \u2461\ub97c \uc4f4\ub2e4. \ucc3d\uc774 \uc788\ub4e0 \uc5c6\ub4e0 \uc9c0\ub3c4\uac00 \ub298 \ud55c\uac00\uc6b4\ub370 \uc788\ub294 \ud3b8\uc774 \uc790\uc5f0\uc2a4\ub7fd\uae30 \ub54c\ubb38\uc774\ub2e4.
+   \ub2e4\ub9cc animate:false \ub97c \ub46c\uc11c \uc2a4\ub974\ub975 \ubbf8\ub044\ub7ec\uc9c0\uc9c0 \uc54a\uace0 \ud55c \ubc88\uc5d0 \uc790\ub9ac\ub97c \uc7a1\uac8c \ud55c\ub2e4.
+   (\ubbf8\ub044\ub7ec\uc9c0\uba74 \u300c\uc9c0\ub3c4\uac00 \uc800 \ud63c\uc790 \uc6c0\uc9c1\uc778\ub2e4\u300d\ub85c \ubcf4\uc778\ub2e4)
 
    doResize \ub294 \ucc3d\uc744 \uc811\uac70\ub098 \ud3b4\ub294 \uc77c\uc744 \ud558\uace0, \uadf8 \uc6c0\uc9c1\uc784\uc774 \ub05d\ub098\uae30\uae4c\uc9c0 \uae30\ub2e4\ub9b4 \uc2dc\uac04(ms)\uc744 \ub3cc\ub824\uc900\ub2e4. */
 function hmResizeKeepingView(doResize){
-  const el = document.getElementById('map');
-  const x0 = el ? el.getBoundingClientRect().left : 0;
   const wait = doResize() || 0;
   setTimeout(function(){
-    try{
-      if(!map) return;
-      const x1 = el ? el.getBoundingClientRect().left : 0;
-      map.invalidateSize({pan:false});
-      const dx = Math.round(x1 - x0);
-      if(dx) map.panBy([dx, 0], {animate:false});
-    }catch(e){}
+    try{ if(map) map.invalidateSize({pan:true, animate:false}); }catch(e){}
   }, wait + 80);
 }
 window.hmResizeKeepingView = hmResizeKeepingView;
