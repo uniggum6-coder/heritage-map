@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v109 (2026-12-11)">
+  <meta name="hm-build" content="v112 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -580,6 +580,18 @@
     #langBtn{padding:0 9px;}
     #hmMenuBtn{padding:0 10px;font-size:15px;}
     .auth-area{align-items:center;}
+
+    /* v110: 폰에서는 머리띠를 두 줄로 나눈다.
+         첫 줄 — 「국가유산지도」
+         둘째 줄 — [내 주변] [🌐] [로그인] [☰]
+       한 줄에 다 넣으려 애썼는데, 320px 짜리 폰에서는 ☰ 하나가 아래로 떨어져
+       머리띠가 89px 로 불어나고 모양도 흐트러졌다. 로그인해서 닉네임이 길면 더 심했다.
+       아예 줄을 갈라 두면 폭이 얼마든 늘 같은 모양으로 보인다.
+       (아래 세 줄이 앞서 적어 둔 display:contents · margin-right:auto 를 덮는다) */
+    .brand{flex:0 0 100%;margin-right:0;}
+    .headerbar .hb-actions{display:flex;flex:0 0 100%;justify-content:flex-end;
+                           flex-wrap:nowrap;gap:6px;}
+    .headerbar{padding:10px 14px;gap:7px;}
   }
 
   /* 아주 좁은 화면(갤럭시 S8 360px, 아이폰 SE)에서는 제목을 조금 줄여
@@ -995,7 +1007,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v109 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v112 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3017,9 +3029,12 @@ function populateFilters(){
 
       /* 달 고르기 — 「이번 달에 뭐 하나」를 보고 갈 데를 정하라고 둔다.
          달을 누르면 「축제가 있는 곳」도 같이 켜진다. 두 번 누르게 하지 않으려고. */
+      /* 달 칸은 「축제가 있는 곳」을 켰을 때만 나온다.
+         늘 펴 두면 217px 를 잡아먹어, 폰에서 「무형유산 목록 보기」가 화면 밖으로 밀렸다.
+         축제를 안 보는 사람에게는 쓸모도 없는 칸이다. */
       const mw = document.createElement('div');
       mw.id = 'festMonthWrap';
-      mw.style.cssText = 'padding:2px 2px 6px;';
+      mw.style.cssText = 'padding:2px 2px 6px;display:none;';
       mw.innerHTML = '<div class="fest-month-head" data-i18n="festPickMonth">' + escapeHtml(hmT('festPickMonth')) + '</div>'
         + '<div class="fest-months">'
         + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
@@ -3044,11 +3059,17 @@ function populateFilters(){
         applyFilters();
         hmCollapseAfterPick();
       }));
-      // 「축제가 있는 곳」 체크를 끄면 골라 둔 달도 같이 푼다.
-      fchk.addEventListener('change', () => {
+      /* 체크를 켜면 달 칸을 펴고, 끄면 접으면서 골라 둔 달도 푼다. */
+      function syncMonthBox(){
+        mw.style.display = fchk.checked ? 'block' : 'none';
         if(!fchk.checked && hmFestMonthSel.size){ hmFestMonthSel.clear(); paintMonths(); applyFilters(); }
-      });
+        // 펼친 칸이 화면 밖에 있으면 보이는 데까지 끌어올린다
+        if(fchk.checked){ try{ mw.scrollIntoView({block:'nearest'}); }catch(e){} }
+      }
+      fchk.addEventListener('change', syncMonthBox);
+      fh.querySelector('.group-label').addEventListener('click', syncMonthBox);
       paintMonths();
+      syncMonthBox();
     }
   }
 
@@ -3396,9 +3417,15 @@ function hmCollapseAside(){
    doResize \ub294 \ucc3d\uc744 \uc811\uac70\ub098 \ud3b4\ub294 \uc77c\uc744 \ud558\uace0, \uadf8 \uc6c0\uc9c1\uc784\uc774 \ub05d\ub098\uae30\uae4c\uc9c0 \uae30\ub2e4\ub9b4 \uc2dc\uac04(ms)\uc744 \ub3cc\ub824\uc900\ub2e4. */
 function hmResizeKeepingView(doResize){
   const wait = doResize() || 0;
-  setTimeout(function(){
-    try{ if(map) map.invalidateSize({pan:true, animate:false}); }catch(e){}
-  }, wait + 80);
+  /* 창은 0.25초 동안 스르륵 접힌다. 다 접힌 뒤에 한 번만 가운데를 잡으면,
+     접히는 동안 지도가 왼쪽으로 끌려갔다가 끝에 가서 가운데로 툭 돌아온다.
+     그래서 접히는 내내 매 프레임 가운데를 다시 잡는다.
+     그러면 지도는 가만히 있고 창만 옆으로 사라지는 것처럼 보인다. */
+  const until = Date.now() + wait + 120;
+  (function tick(){
+    try{ if(map) map.invalidateSize({pan:true, animate:false, debounceMoveend:true}); }catch(e){}
+    if(Date.now() < until) requestAnimationFrame(tick);
+  })();
 }
 window.hmResizeKeepingView = hmResizeKeepingView;
 
