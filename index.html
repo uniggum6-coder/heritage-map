@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v102 (2026-12-11)">
+  <meta name="hm-build" content="v103 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -980,7 +980,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v102 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v103 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3240,6 +3240,32 @@ function hmCollapseAside(){
   return 300;
 }
 
+/* \uc67c\ucabd \ucc3d\uc744 \uc5ec\ub2eb\uc744 \ub54c \u300c\ubcf4\ub358 \uc790\ub9ac\u300d\uac00 \uc606\uc73c\ub85c \ubc00\ub9ac\uc9c0 \uc54a\uac8c \ud55c\ub2e4.
+
+   \uc65c \ubc00\ub9ac\ub294\uac00. \ucc3d\uc774 \uc811\ud788\uba74 \uc9c0\ub3c4 \uce78\uc758 \uc67c\ucabd \ubaa8\uc11c\ub9ac\uac00 300px \uc67c\ucabd\uc73c\ub85c \uac04\ub2e4.
+   \uadf8\ub300\ub85c \ub450\uba74 Leaflet \uc774 \uc5b4\ub5bb\uac8c \ud558\ub4e0 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc6c0\uc9c1\uc778\ub2e4. \uc7ac \ubcf4\uba74 \uc774\ub807\ub2e4.
+     \u00b7 invalidateSize()            \u2192 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc67c\ucabd\uc73c\ub85c 150px \ubc00\ub9bc
+     \u00b7 invalidateSize({pan:false}) \u2192 \ubcf4\ub358 \uc790\ub9ac\uac00 \uc67c\ucabd\uc73c\ub85c 300px \ubc00\ub9bc
+   \uadf8\ub798\uc11c \ubaa8\uc11c\ub9ac\uac00 \uc6c0\uc9c1\uc778 \ub9cc\ud07c(dx) \uc9c0\ub3c4\ub97c \ub418\ub3cc\ub824 \uc900\ub2e4. \uadf8\ub7ec\uba74 0px, \uc989 \uc81c\uc790\ub9ac\ub2e4.
+   \ucc3d\uc744 \ub2e4\uc2dc \ud3bc \ub54c\ub3c4 \ubd80\ud638\ub9cc \ubc14\ub014 \ubfd0 \ub611\uac19\uc774 \ub9de\ub294\ub2e4.
+
+   doResize \ub294 \ucc3d\uc744 \uc811\uac70\ub098 \ud3b4\ub294 \uc77c\uc744 \ud558\uace0, \uadf8 \uc6c0\uc9c1\uc784\uc774 \ub05d\ub098\uae30\uae4c\uc9c0 \uae30\ub2e4\ub9b4 \uc2dc\uac04(ms)\uc744 \ub3cc\ub824\uc900\ub2e4. */
+function hmResizeKeepingView(doResize){
+  const el = document.getElementById('map');
+  const x0 = el ? el.getBoundingClientRect().left : 0;
+  const wait = doResize() || 0;
+  setTimeout(function(){
+    try{
+      if(!map) return;
+      const x1 = el ? el.getBoundingClientRect().left : 0;
+      map.invalidateSize({pan:false});
+      const dx = Math.round(x1 - x0);
+      if(dx) map.panBy([dx, 0], {animate:false});
+    }catch(e){}
+  }, wait + 80);
+}
+window.hmResizeKeepingView = hmResizeKeepingView;
+
 /* \uac08\ub798\ub97c \uccb4\ud06c\ud558\uba74 \uc67c\ucabd \ucc3d\uc774 \uc606\uc73c\ub85c \ub4e4\uc5b4\uac00\uace0 \uc9c0\ub3c4\uac00 \ub4dc\ub7ec\ub098\uac8c \ud55c\ub2e4.
    \ub3cb\ubcf4\uae30(\uac80\uc0c9)\ub97c \ub204\ub97c \ub54c\uc640 \uac19\uc740 \ub3d9\uc791\uc774\ub2e4. \uccb4\ud06c\ub9cc \ud558\uace0 \uc9c0\ub3c4\ub97c \ubabb \ubcf4\uba74 \ud5db\uc77c\uc774\ub2c8\uae4c.
    \uce78\uc744 \uc5ec\ub7ec \uac1c \uc787\ub530\ub77c \ucf24 \uc218 \uc788\uc73c\ubbc0\ub85c \uc7a0\uae50(0.7\ucd08) \uae30\ub2e4\ub838\ub2e4\uac00 \ud55c \ubc88\ub9cc \uc811\ub294\ub2e4.
@@ -3251,8 +3277,7 @@ function hmCollapseAfterPick(){
   hmPickTimer = setTimeout(function(){
     // \ubaa8\ub450 \uaebc \ub193\uc740 \uc0c1\ud0dc\ub77c\uba74 \uc9c0\ub3c4\uc5d0 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc73c\ubbc0\ub85c \uc811\uc9c0 \uc54a\ub294\ub2e4.
     if(!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked')) return;
-    const wait = hmCollapseAside();
-    setTimeout(function(){ try{ if(map) map.invalidateSize(); }catch(e){} }, wait + 80);
+    hmResizeKeepingView(hmCollapseAside);
   }, 700);
 }
 window.hmCollapseAfterPick = hmCollapseAfterPick;
@@ -3734,10 +3759,11 @@ document.getElementById('sidebarToggle').addEventListener('click', () => {
   const aside = document.querySelector('#view-map aside');
   const toggle = document.getElementById('sidebarToggle');
   const header = document.querySelector('header');
-  aside.classList.toggle('collapsed');
-  const isCollapsed = aside.classList.contains('collapsed');
-  toggle.textContent = isCollapsed ? '▶' : '◀';
-  setTimeout(() => { if(map) map.invalidateSize(); }, 260);
+  hmResizeKeepingView(function(){
+    aside.classList.toggle('collapsed');
+    toggle.textContent = aside.classList.contains('collapsed') ? '▶' : '◀';
+    return 260;   // 여닫히는 데 걸리는 시간
+  });
 });
 
 // ---- INIT ----
