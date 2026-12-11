@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v123 (2026-12-11)">
+  <meta name="hm-build" content="v124 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1076,7 +1076,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v123 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v124 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2372,10 +2372,9 @@ function refreshFestMarks(){
   for(const key in bySpot){
     const sp = bySpot[key];
     const bm = L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:true, zIndexOffset:350});
-    // 축제 창은 사진이 들어가 길다. 보통 창(320px)보다 높이를 넉넉히 준다.
-    // 이 값이 .leaflet-popup-content 의 max-height 를 덮어써서 밀대가 하나만 생긴다.
-    const fh = Math.max(320, Math.round((window.innerHeight || 700) * 0.6));
-    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300, maxHeight:fh, className:'festpop-popup'});
+    // 크기는 유산 창과 같게(너비 280 · 높이 320). 창을 열 때 popupopen 에서
+    // 지도 칸 높이에 맞춰 한 번 더 손본다(짧은 화면에서 삐져나가지 않게).
+    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:280, maxHeight:320, className:'festpop-popup'});
     // 말풍선도 딱지 위를 가리키게 (창과 같은 만큼 오른쪽으로 비킨다)
     const tw = hmFestBadgeW(hmT('festBadge'));
     bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[Math.round(HM_FEST_DX + tw/2), -8], opacity:0.92, className:'marker-tip'});
@@ -2617,6 +2616,17 @@ function initMap(){
     const box = el.querySelector('.leaflet-popup-content');
     const wrap = el.querySelector('.leaflet-popup-content-wrapper');
     if(!box || !wrap) return;
+    /* 창의 최대 높이는 「지도 칸」을 기준으로 잡는다. 창 전체(window)가 아니다.
+       위쪽 머리띠와 알림띠가 자리를 먹어서 지도 칸은 창보다 훨씬 짧다.
+       창 기준으로 잡으면 축제 창이 지도 위로 삐져나가 제목이 머리띠에 가린다.
+       띠를 닫으면 지도 칸이 커지므로, 창을 열 때마다 그때 크기로 다시 잡는다. */
+    /* 창 높이는 유산 창과 같은 320px 로 맞춘다(.leaflet-popup-content 의 max-height).
+       지도 칸이 그보다 짧으면(작은 폰, 알림띠가 떠 있을 때) 지도 칸에 맞춰 줄인다.
+       안 그러면 창이 지도 위로 삐져나가 제목이 머리띠에 가린다. */
+    let maxH = 320;
+    try{ maxH = Math.min(320, Math.max(200, map.getSize().y - 70)); }catch(err){}
+    e.popup.options.maxHeight = maxH;
+
     let tip = el.querySelector('.festpop-more-tip');
     if(!tip){
       tip = document.createElement('div');
@@ -2629,10 +2639,36 @@ function initMap(){
       el.classList.toggle('festpop-more', more);
     };
     box.addEventListener('scroll', upd, {passive:true});
-    // 사진이 늦게 들어오면 길이가 바뀐다. 조금 뒤 한 번 더 본다.
-    upd();
-    setTimeout(upd, 400);
-    setTimeout(upd, 1500);
+
+    /* 사진이 늦게 들어오는 창을 다시 재야 하는 까닭 —
+       Leaflet 은 창을 열 때 딱 한 번 길이를 재서 「밀대를 달까」를 정한다.
+       그 순간 사진은 아직 안 받아져 높이가 0 이다. 그래서 「짧으니 밀대 필요 없다」로
+       정해 버리고, 뒤늦게 사진이 들어오면 창만 길어져 지도 위로 삐져나간다.
+       (같은 축제인데 사진이 저장돼 있으면 밀대가 생기고, 처음 보면 안 생기던 까닭이다)
+
+       popup.update() 를 쓰지 않는 까닭 — 그건 글을 통째로 다시 그려서
+       읽던 자리(밀어 둔 위치)가 맨 위로 되돌아간다. 읽는 도중에 사진이 들어오면
+       글이 휙 올라가 버린다. 그래서 높이만 우리가 다시 매긴다. */
+    const relayout = function(){
+      if(box.scrollHeight > maxH + 2){
+        box.style.height = maxH + 'px';
+        box.classList.add('leaflet-popup-scrolled');
+      }else{
+        box.style.height = '';
+        box.classList.remove('leaflet-popup-scrolled');
+      }
+      try{ if(e.popup._adjustPan) e.popup._adjustPan(); }catch(err){}
+      upd();
+    };
+    const pics = box.querySelectorAll('img');
+    for(let i = 0; i < pics.length; i++){
+      if(pics[i].complete) continue;
+      pics[i].addEventListener('load',  relayout, {once:true});
+      pics[i].addEventListener('error', relayout, {once:true});
+    }
+    relayout();
+    setTimeout(relayout, 700);
+    setTimeout(relayout, 2200);
   });
 
   // ---- 내 위치 표시 (로그인 여부와 무관, 저장 없이 화면에만 표시) ----
