@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v103 (2026-12-11)">
+  <meta name="hm-build" content="v105 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -183,9 +183,24 @@
   .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
                 background:#f0d5b4;color:#7a4a18 !important;text-decoration:none;font-size:12px;font-weight:700;
                 border:1px solid #e2c3a0;}
-  .festpop-tel{display:inline-block;margin-top:9px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
+  .festpop-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .festpop-btns .festpop-link{margin-top:0;}
+  .festpop-find{display:inline-block;padding:7px 12px;border-radius:7px;background:#eef3f2;
+                color:#1f6f6b !important;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #cfe0dd;}
+  .festpop-tel{display:inline-block;margin-top:7px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
   .festpop-at{margin-top:12px;padding-top:9px;border-top:1px solid #ece9e2;font-size:12px;color:#6f6f69;}
   .festpop-at b{color:#1f6f6b;cursor:pointer;border-bottom:1px solid #bcd6d4;font-weight:600;}
+  /* 달 고르기 */
+  .fest-month-head{font-size:12px;color:#8a8a84;margin:4px 2px 8px;}
+  .fest-months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .fest-mon{font:600 12.5px/1 inherit;padding:10px 4px;border-radius:8px;border:1px solid #e0ddd6;
+            background:#fff;color:#444;cursor:pointer;}
+  .fest-mon:hover{background:#faf8f4;}
+  .fest-mon.on{background:#f0d5b4;border-color:#dfbd96;color:#7a4a18;}
+  .fest-mon-all{margin-top:6px;width:100%;font:600 12.5px/1 inherit;padding:10px;border-radius:8px;
+                border:1px solid #e0ddd6;background:#fff;color:#1f6f6b;cursor:pointer;}
+  .fest-mon-all.on{background:#eef3f2;border-color:#cfe0dd;}
+  .fest-month-note{font-size:11px;line-height:1.5;color:#a0a099;margin:10px 2px 2px;}
   /* 현장 인증 · 카카오맵 · 티맵 세 개가 좁은 팝업에서도 한 줄에 들어가야 하므로
      글자를 줄바꿈하지 않고(nowrap) 폭을 똑같이 나눠 갖게 한다 */
   .popup-map-btn{display:block;padding:8px 4px;background:var(--navy);color:#ffffff !important;text-align:center;text-decoration:none;border-radius:6px;font-size:11px;font-weight:700;flex:1 1 0;min-width:0;white-space:nowrap;}
@@ -980,7 +995,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v103 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v105 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1260,6 +1275,11 @@ const I18N = {
     festTel: '전화로 물어보기',
     festAt: '열리는 곳',
     festMore: '유산 설명 보기',
+    festDates: '{y}년에는 {range}',
+    festFind: '{y}년 날짜 찾기',
+    festPickMonth: '언제 가 볼까 — 달을 고르세요',
+    festAllMonths: '달 가리지 않고 모두 보기',
+    festMonthNote: '2026년 12월에 받은 공공데이터 기준입니다. 축제마다 열린 해와 날짜는 눌러서 보세요.',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
   },
@@ -1357,6 +1377,11 @@ const I18N = {
     festTel: 'Call to ask',
     festAt: 'Held at',
     festMore: 'See the heritage description',
+    festDates: 'In {y}: {range}',
+    festFind: 'Find the {y} dates',
+    festPickMonth: 'When to go — pick a month',
+    festAllMonths: 'Show every month',
+    festMonthNote: 'Based on open data downloaded in December 2026. Tap a festival for its year and dates.',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
   },
@@ -1454,6 +1479,11 @@ const I18N = {
     festTel: '电话咨询',
     festAt: '举办地点',
     festMore: '查看遗产说明',
+    festDates: '{y}年：{range}',
+    festFind: '查找{y}年日期',
+    festPickMonth: '什么时候去 — 请选择月份',
+    festAllMonths: '显示全部月份',
+    festMonthNote: '以2026年12月下载的公共数据为准。各节庆的年份与日期请点击查看。',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
   },
@@ -1551,6 +1581,11 @@ const I18N = {
     festTel: '電話で問い合わせ',
     festAt: '開催地',
     festMore: '遺産の説明を見る',
+    festDates: '{y}年は{range}',
+    festFind: '{y}年の日程を調べる',
+    festPickMonth: 'いつ行こうか — 月を選んでください',
+    festAllMonths: 'すべての月を表示',
+    festMonthNote: '2026年12月に取得した公共データに基づきます。祭りごとの年と日付はタップしてご確認ください。',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
   }
@@ -1606,6 +1641,69 @@ function hmFest(d){
   return (v && v.length) ? v : null;
 }
 window.hmFest = hmFest;
+
+/* 「2026년에는 10월 4일 ~ 11일」.
+   해를 밝혀 적는다. 축제 날짜는 해마다 조금씩 바뀌므로 「해마다 10월 4일」이라고
+   박아 두면 거짓말이 되지만, 「2026년에는 그랬다」는 자료에 적힌 사실이라 낡지 않는다.
+   s·e 는 "MM-DD" 꼴이다. */
+function hmFestDates(f){
+  if(!f || !f.y || !f.s) return '';
+  const mm = s => { const a=String(s).split('-'); return {m:+a[0], d:+a[1]}; };
+  const a = mm(f.s), b = f.e ? mm(f.e) : null;
+  let range;
+  if(hmLang === 'en'){
+    const M = (typeof HM_MON_EN !== 'undefined') ? HM_MON_EN : [];
+    const one = x => (M[x.m-1] || x.m) + ' ' + x.d;
+    range = b ? (one(a) + ' – ' + one(b)) : one(a);
+  }else{
+    const ko = (hmLang === 'ko');
+    const u = ko ? ['월','일'] : ['月','日'];
+    // 한국어는 「10월 4일」처럼 띄우고, 중국어·일본어는 「10月4日」처럼 붙인다.
+    const one = (x, withMonth) => (withMonth ? x.m + u[0] + (ko ? ' ' : '') : '') + x.d + u[1];
+    if(!b) range = one(a, true);
+    else if(a.m === b.m) range = one(a, true) + ' ~ ' + one(b, false);   // 같은 달이면 달은 한 번만
+    else range = one(a, true) + ' ~ ' + one(b, true);
+  }
+  return hmT('festDates').replace('{y}', f.y).replace('{range}', range);
+}
+
+/* 이 축제가 걸쳐 있는 달들.
+   m(여러 해에 걸쳐 열린 달)에 더해, 자료에 적힌 시작~끝이 달을 넘으면 그 사이 달도 넣는다.
+   「반계리 은행나무축제」는 10월 26일~11월 8일이라 10월과 11월 둘 다다. */
+function hmFestMonths(f){
+  const set = new Set((f && f.m) ? f.m : []);
+  if(f && f.s){
+    const a = +String(f.s).split('-')[0];
+    const b = f.e ? +String(f.e).split('-')[0] : a;
+    if(a>=1 && a<=12) for(let m=a; m<=b && m<=12; m++) set.add(m);
+  }
+  return set;
+}
+/* 고른 달 가운데 하나라도 이 유산의 축제가 열리는가.
+   달은 여러 개 고를 수 있다. 「4월·5월에 갈 건데」 하는 사람을 위해서다. */
+function hmFestHasMonth(d, sel){
+  if(!sel || !sel.size) return true;
+  const fs = hmFest(d);
+  if(!fs) return false;
+  return fs.some(f => { const ms = hmFestMonths(f); for(const m of sel) if(ms.has(m)) return true; return false; });
+}
+const hmFestMonthSel = new Set();   // 비어 있으면 달을 가리지 않는다
+
+function hmMonthLabel(m){
+  if(hmLang === 'en') return (typeof HM_MON_EN !== 'undefined' && HM_MON_EN[m-1]) ? HM_MON_EN[m-1] : String(m);
+  return m + (hmLang === 'ko' ? '월' : '月');
+}
+
+/* 네이버에서 올해 날짜 찾기.
+   올해가 몇 년인지는 앱이 열릴 때마다 스스로 센다. 그래서 해가 바뀌어도
+   검색어가 저절로 「수원화성문화제 2027」로 바뀐다. 이 단추만은 낡지 않는다. */
+function hmFestSearchUrl(name){
+  const y = new Date().getFullYear();
+  return 'https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' ' + y + ' 축제 일정');
+}
+function hmFestFindLabel(){
+  return hmT('festFind').replace('{y}', new Date().getFullYear());
+}
 
 /* 「해마다 10월쯤」. 달이 여러 개면 「해마다 4·10월쯤」.
    연·월·일을 박지 않는 까닭은 data_festival.js 머리글에 적어 두었다. */
@@ -2055,17 +2153,21 @@ function buildFestPopup(d, hid){
   if(!fests) return '';
   const body = fests.map(f => {
     const when = hmFestWhen(f.m);
-    let go = '';
-    if(f.u){
-      go = `<a class="festpop-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(hmT('festSite'))} ↗</a>`;
-    }else if(f.t){
-      go = `<a class="festpop-tel" href="tel:${escapeHtml(String(f.t).replace(/[^0-9+]/g,''))}">☎ ${escapeHtml(f.t)}</a>`;
-    }
+    const dates = hmFestDates(f);
+    /* 날짜 찾기는 세 겹이다.
+       ① 자료에 적힌 날짜(해를 밝혀서) ② 축제 누리집 ③ 네이버에서 올해 날짜 찾기
+       ③ 은 모든 축제에 붙인다. 누리집이 있어도 올해 날짜는 거기가 더 빠를 때가 있다. */
+    const btns = [];
+    if(f.u) btns.push(`<a class="festpop-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(hmT('festSite'))} ↗</a>`);
+    btns.push(`<a class="festpop-find" href="${escapeHtml(hmFestSearchUrl(f.n))}" target="_blank" rel="noopener">${escapeHtml(hmFestFindLabel())} ↗</a>`);
+    const tel = f.t ? `<a class="festpop-tel" href="tel:${escapeHtml(String(f.t).replace(/[^0-9+]/g,''))}">☎ ${escapeHtml(f.t)}</a>` : '';
     return `<div class="festpop-one">
       <div class="festpop-name">${escapeHtml(f.n)}</div>
-      ${when ? '<div class="festpop-when">'+escapeHtml(when)+'</div>' : ''}
+      ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
+             : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
       ${f.d ? '<div class="festpop-desc">'+escapeHtml(f.d)+'</div>' : ''}
-      ${go}
+      <div class="festpop-btns">${btns.join('')}</div>
+      ${tel}
     </div>`;
   }).join('');
   return `<div>
@@ -2756,7 +2858,9 @@ function updateCount(n){
   const sg = document.getElementById('subRegionSelect');
   // 지역을 골랐을 때도 '종류를 선택하세요' 가 뜨면 고장처럼 보인다.
   const fo = document.getElementById('festOnlyChk');
-  const anyChecked = document.querySelector('.catChk:checked') !== null
+  // 달을 고른 것도 「골랐다」로 친다.
+  const anyChecked = (typeof hmFestMonthSel !== 'undefined' && hmFestMonthSel.size > 0)
+                     || document.querySelector('.catChk:checked') !== null
                      || (sb && sb.value.trim() !== '')
                      || (rg && rg.value !== '')
                      || (sg && sg.value !== '')
@@ -2909,6 +3013,41 @@ function populateFilters(){
       const fchk = fh.querySelector('#festOnlyChk');
       fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); hmCollapseAfterPick(); });
       fchk.addEventListener('change', () => { applyFilters(); hmCollapseAfterPick(); });
+
+      /* 달 고르기 — 「이번 달에 뭐 하나」를 보고 갈 데를 정하라고 둔다.
+         달을 누르면 「축제가 있는 곳」도 같이 켜진다. 두 번 누르게 하지 않으려고. */
+      const mw = document.createElement('div');
+      mw.id = 'festMonthWrap';
+      mw.style.cssText = 'padding:2px 2px 6px;';
+      mw.innerHTML = '<div class="fest-month-head" data-i18n="festPickMonth">' + escapeHtml(hmT('festPickMonth')) + '</div>'
+        + '<div class="fest-months">'
+        + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
+            '<button type="button" class="fest-mon" data-mon="' + m + '">' + escapeHtml(hmMonthLabel(m)) + '</button>').join('')
+        + '</div>'
+        + '<button type="button" class="fest-mon-all" id="festMonthAll" data-i18n="festAllMonths">' + escapeHtml(hmT('festAllMonths')) + '</button>'
+        + '<div class="fest-month-note" data-i18n="festMonthNote">' + escapeHtml(hmT('festMonthNote')) + '</div>';
+      catList.appendChild(mw);
+
+      function paintMonths(){
+        mw.querySelectorAll('.fest-mon').forEach(btn => {
+          btn.classList.toggle('on', hmFestMonthSel.has(+btn.dataset.mon));
+        });
+        const all = document.getElementById('festMonthAll');
+        if(all) all.classList.toggle('on', hmFestMonthSel.size === 0);
+      }
+      mw.querySelectorAll('.fest-mon').forEach(btn => btn.addEventListener('click', () => {
+        const m = +btn.dataset.mon;
+        if(hmFestMonthSel.has(m)) hmFestMonthSel.delete(m);   // 또 누르면 풀린다
+        else hmFestMonthSel.add(m);                           // 여러 달을 함께 고를 수 있다
+        if(hmFestMonthSel.size && !fchk.checked) fchk.checked = true;
+        paintMonths();
+        applyFilters();
+        hmCollapseAfterPick();
+      }));
+      mw.querySelector('#festMonthAll').addEventListener('click', () => {
+        hmFestMonthSel.clear(); paintMonths(); applyFilters();
+      });
+      paintMonths();
     }
   }
 
@@ -3025,7 +3164,8 @@ function applyFilters(){
     const checkedNat = new Set([...document.querySelectorAll('.natChk:checked')].map(c=>c.value));
     // 「축제가 있는 곳만」 칸. 켜면 갈래와 상관없이 축제가 있는 곳만 남긴다.
     const festOnlyEl = document.getElementById('festOnlyChk');
-    const festOnly = !!(festOnlyEl && festOnlyEl.checked);
+    // 달을 골랐으면 「축제가 있는 곳」을 켠 것으로 친다.
+    const festOnly = !!((festOnlyEl && festOnlyEl.checked) || hmFestMonthSel.size);
     // 분류를 하나도 안 골랐더라도, 지역이나 검색어를 골랐으면 전체에서 찾아준다.
     // (예전에는 분류 체크가 비어 있으면 지역을 골라도 한 건도 안 나왔다)
     const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion || festOnly);
@@ -3045,6 +3185,7 @@ function applyFilters(){
            국가지정만 켜 둔 채 이 칸을 켰을 때 44곳이 아니라 18곳만 나오면
            「축제가 있는 곳만」이라는 말과 어긋나 보이기 때문이다. */
         if(festOnly && !m._fest) continue;
+        if(hmFestMonthSel.size && !hmFestHasMonth(d, hmFestMonthSel)) continue;   // 고른 달에 축제가 없으면 뺀다
         if(useCat && !searchAll && !isVisited && !festOnly){
           if(!checkedSet.has(d.c)) continue;
           if(d.c === '천연기념물' && !checkedNat.has(d.nc)) continue;
