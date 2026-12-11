@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v99 (2026-12-10)">
+  <meta name="hm-build" content="v100 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -154,9 +154,22 @@
   #hmLightboxClose:hover,#hmLightboxRotate:hover{background:rgba(255,255,255,.3);}
   #hmLightboxRotate.on{background:rgba(255,255,255,.42);}
   #hmLightboxWait{position:absolute;color:#fff;font-size:13px;opacity:.8;}
-  .popup-desc{font-size:12.5px;line-height:1.5;color:#333;}
+  /* pre-line: 국가유산청 설명 원문에 들어 있던 <br/> 를 줄바꿈으로 되살려 보여 준다.
+     (hmStripTags 가 <br/> 을 \n 으로 바꾼다. 354건이 이에 해당한다) */
+  .popup-desc{font-size:12.5px;line-height:1.5;color:#333;white-space:pre-line;}
   /* 자리가 대략일 때 주소 밑에 붙는 한 줄 */
   .popup-vague{font-size:12px;line-height:1.45;color:#b4681a;font-weight:500;margin-top:4px;}
+  /* 이 유산에서 열리는 축제 — 설명 아래에 옅은 줄을 긋고 붙인다 */
+  .popup-fest{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
+  .popup-fest-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
+  .popup-fest-i{font-size:12.5px;line-height:1.55;}
+  .popup-fest-i a{color:#1f6f6b;font-weight:600;text-decoration:none;border-bottom:1px solid #bcd6d4;}
+  .popup-fest-n{color:#1f6f6b;font-weight:600;}
+  .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
+  /* 지도 위 점에 얹는 주황 「축제」 딱지 */
+  .fest-badge{background:#e8731a;color:#fff;font-size:10px;font-weight:700;line-height:1;
+              padding:3px 6px;border-radius:9px;white-space:nowrap;
+              box-shadow:0 1px 3px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.85);}
   /* 현장 인증 · 카카오맵 · 티맵 세 개가 좁은 팝업에서도 한 줄에 들어가야 하므로
      글자를 줄바꿈하지 않고(nowrap) 폭을 똑같이 나눠 갖게 한다 */
   .popup-map-btn{display:block;padding:8px 4px;background:var(--navy);color:#ffffff !important;text-align:center;text-decoration:none;border-radius:6px;font-size:11px;font-weight:700;flex:1 1 0;min-width:0;white-space:nowrap;}
@@ -951,7 +964,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v99 (2026-12-10)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v100 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1027,6 +1040,7 @@ if(typeof INTANGIBLE_FIX_IMG !== "undefined" || typeof INTANGIBLE_FIX_DESC !== "
 <script src="data_fix_img.js"></script>
 <script src="data_fix_desc.js"></script>
 <script src="data_fix_date.js"></script>
+<script src="data_festival.js"></script>
 <script>
 // 천연기념물 식물에 국가유산청 공식 세부분야(nc2)를 붙인다.
 // 분류 창에는 쓰지 않는다. 지도에서 점을 눌렀을 때 초록 리본에만 보인다.
@@ -1222,6 +1236,10 @@ const I18N = {
     backToList: '← 목록으로',
     unknownDate: '지정일 미상',
     vagueAddr: '자세한 주소가 공개되지 않아 대략적인 위치입니다',
+    festHere: '여기서 열리는 축제',
+    festBadge: '축제',
+    festWhen: '해마다 {m}월쯤',
+    festCat: '축제가 있는 곳',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
   },
@@ -1311,6 +1329,10 @@ const I18N = {
     backToList: '← Back to List',
     unknownDate: 'Date unknown',
     vagueAddr: 'The exact address is not disclosed, so this is an approximate location.',
+    festHere: 'Festivals held here',
+    festBadge: 'Festival',
+    festWhen: 'every year around {m}',
+    festCat: 'Places with a festival',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
   },
@@ -1400,6 +1422,10 @@ const I18N = {
     backToList: '← 返回列表',
     unknownDate: '指定日期不详',
     vagueAddr: '详细地址未公开，此为大致位置。',
+    festHere: '这里举办的节庆',
+    festBadge: '节庆',
+    festWhen: '每年{m}月前后',
+    festCat: '有节庆的地方',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
   },
@@ -1489,6 +1515,10 @@ const I18N = {
     backToList: '← リストに戻る',
     unknownDate: '指定日不明',
     vagueAddr: '詳しい住所が公開されていないため、おおよその位置です。',
+    festHere: 'ここで開かれる祭り',
+    festBadge: '祭り',
+    festWhen: '毎年{m}月ごろ',
+    festCat: '祭りがある場所',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
   }
@@ -1533,6 +1563,43 @@ function hmVagueAddr(d){
   return a.split(/\s+/).length <= 2;
 }
 window.hmVagueAddr = hmVagueAddr;
+
+/* 이 유산에서 열리는 축제 찾기.
+   data_festival.js 의 FEST_DATA 를 쓴다. 그 파일이 없어도 앱은 그대로 돌아간다.
+   같은 이름의 유산이 여러 곳에 있을 수 있으므로 「이름|시군구」를 먼저 보고,
+   없으면 이름만으로 찾는다. 다른 곁딸린 파일(FIX_ADDR 등)과 같은 방식이다. */
+function hmFest(d){
+  if(typeof FEST_DATA === 'undefined' || !d) return null;
+  const v = FEST_DATA[d.n + '|' + (d.s || '')] || FEST_DATA[d.n];
+  return (v && v.length) ? v : null;
+}
+window.hmFest = hmFest;
+
+/* 「해마다 10월쯤」. 달이 여러 개면 「해마다 4·10월쯤」.
+   연·월·일을 박지 않는 까닭은 data_festival.js 머리글에 적어 두었다. */
+function hmFestWhen(months){
+  if(!months || !months.length) return '';
+  // 영어는 숫자 대신 달 이름을 쓴다. 「around 10 every year」는 말이 안 되므로.
+  const txt = (hmLang === 'en')
+    ? months.map(m => (typeof HM_MON_EN !== 'undefined' && HM_MON_EN[m-1]) ? HM_MON_EN[m-1] : m).join(' & ')
+    : months.join('·');
+  return hmT('festWhen').replace('{m}', txt);
+}
+
+/* 국가유산청 설명 원문에 섞여 들어온 <br/> · <b> 같은 표를 치운다.
+   이것이 글자 그대로 보이는 유산이 354건 있었다.
+   <br/> 은 줄바꿈으로 살리고(.popup-desc 가 white-space:pre-line), 나머지 꾸밈표는 지운다.
+   「<완당세한도>」·「<先覺國師 道詵>」처럼 홑화살괄호로 묶은 제목·이름은 건드리지 않는다.
+   아는 표 이름일 때만 지우기 때문이다. */
+function hmStripTags(s){
+  if(!s || String(s).indexOf('<') < 0) return s;
+  return String(s)
+    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
+    .replace(/<\s*\/?\s*(b|strong|i|em|u|p|span|div|font)(\s[^>]*)?\s*>/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+window.hmStripTags = hmStripTags;
 
 /* 지정일 보여주기.
    자료에는 20221007 처럼 여덟 자리 숫자로 들어 있다. 그대로 내보내면
@@ -1612,6 +1679,8 @@ function applyLanguage(lang, autoGuess){
   // 지도 오른쪽 위의 [일반/위성] 단추는 지도를 만든 뒤에 생기므로 data-i18n 으로 못 잡는다.
   // (페이지가 처음 열릴 때는 아직 없어서 조용히 지나간다)
   try{ if(window.hmUpdateBaseBtn) window.hmUpdateBaseBtn(); }catch(e){}
+  // 지도 위 「축제」 딱지도 말이 바뀌면 다시 그린다(Festival / 节庆 / 祭り)
+  try{ if(window.refreshFestMarks) window.refreshFestMarks(); }catch(e){}
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-lang') === hmLang);
   });
@@ -1883,6 +1952,8 @@ function computeHeritageId(d){
 var markerByHid = {};
 var checkLayer = null;
 var visitedLayer = null;
+var festLayer = null;    // 「축제」 딱지를 그리는 켜
+var festSpotLayer = null; // 축제가 있는 유산 점(묶음에 넣지 않고 늘 개별로 그린다)
 
 // 방문 표시는 분류 색을 덮지 않는다. 유산의 원은 분류 색 그대로 두고,
 // 그 원 한가운데에 흰색 ✓만 얹는다. (예전에는 초록 동그라미를 옆에 따로 붙여서,
@@ -1928,6 +1999,41 @@ function refreshVisitedMarks(){
   }
 }
 window.refreshVisitedMarks = refreshVisitedMarks;
+
+/* 축제가 있는 유산 점에 주황 「축제」 딱지를 얹는다.
+   점 빛깔(갈래)은 그대로 둔다. 네 번째 빛깔을 넣으면 갈래와 헷갈리기 때문에,
+   갈래와 아예 다른 줄인 글자 딱지로 알린다.
+   좌표가 똑같은 자리에는 딱지를 하나만 그린다(✓ 와 같은 방식). */
+function makeFestBadgeIcon(){
+  const t = (typeof hmT === 'function') ? hmT('festBadge') : '축제';
+  const w = 16 + t.length * 8;
+  return L.divIcon({
+    html: '<span class="fest-badge">' + escapeHtml(t) + '</span>',
+    className: 'fest-badge-icon', iconSize:[w,18], iconAnchor:[-10,16]
+  });
+}
+function refreshFestMarks(){
+  if(!festLayer || !festSpotLayer) return;
+  festLayer.clearLayers();
+  /* 전국 보기(작게 축소한 상태)에서는 딱지끼리 서로 겹쳐 글자가 안 읽힌다.
+     그래서 평소에는 조금 당겨 봤을 때(9단계 이상)부터 딱지를 띄운다.
+     다만 「축제가 있는 곳만」을 켠 때는 축제를 찾아보려는 것이므로
+     전국 보기에서도 그대로 띄운다. */
+  const festOnlyEl = document.getElementById('festOnlyChk');
+  const festOnly = !!(festOnlyEl && festOnlyEl.checked);
+  if(!festOnly && map && map.getZoom() < 9) return;
+  const bySpot = {};
+  festSpotLayer.eachLayer(function(m){
+    if(!m._d) return;
+    const key = m._d.la.toFixed(6) + ',' + m._d.lo.toFixed(6);
+    if(!bySpot[key]) bySpot[key] = { la: m._d.la, lo: m._d.lo };
+  });
+  for(const key in bySpot){
+    const sp = bySpot[key];
+    festLayer.addLayer(L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:false, zIndexOffset:350}));
+  }
+}
+window.refreshFestMarks = refreshFestMarks;
 function clearVisitedMarks(){
   if(checkLayer) checkLayer.clearLayers();
   allMarkers.forEach(m => { m._visited = false; m._checkMark = null; if(m._hid) m.setPopupContent(buildPopup(m._d, m._hid, false)); });
@@ -2114,6 +2220,7 @@ function initMap(){
     });
     marker._d = d;
     marker._hid = hid;
+    marker._fest = !!hmFest(d);   // 축제가 있는 곳인가 (딱지·거르기에 쓴다)
     marker.bindPopup(buildPopup(d, hid, false));
     marker.bindTooltip(`<div class="tip-cat">${escapeHtml(catLabel(d.c))}</div><div class="tip-name">${escapeHtml(hmName(d))}</div>`, {direction:'top', offset:[0,-8], opacity:0.92, className:'marker-tip'});
     markerByHid[hid] = marker;
@@ -2137,9 +2244,13 @@ function initMap(){
   checkLayer = L.layerGroup().addTo(map);
   // 방문한 곳은 묶음(클러스터)에 넣지 않고 항상 개별로 보이게 한다.
   visitedLayer = L.layerGroup().addTo(map);
-  // 확대/이동으로 묶음이 풀리거나 접힐 때마다 ✓ 위치를 다시 계산
-  map.on('zoomend moveend', function(){ refreshVisitedMarks(); });
-  clusterGroup.on('animationend', function(){ refreshVisitedMarks(); });
+  // 축제가 있는 유산도 같은 까닭으로 묶음을 거치지 않는다.
+  // 전국 지도에서도 「축제」 딱지가 보여야 하기 때문이다.
+  festSpotLayer = L.layerGroup().addTo(map);
+  festLayer = L.layerGroup().addTo(map);
+  // 확대/이동으로 묶음이 풀리거나 접힐 때마다 ✓ 와 축제 딱지 자리를 다시 계산
+  map.on('zoomend moveend', function(){ refreshVisitedMarks(); refreshFestMarks(); });
+  clusterGroup.on('animationend', function(){ refreshVisitedMarks(); refreshFestMarks(); });
 
   // ---- 내 위치 표시 (로그인 여부와 무관, 저장 없이 화면에만 표시) ----
   // 실시간으로 위치를 계속 추적(watchPosition)하면서, 실제 이동 속도를 계산해
@@ -2414,6 +2525,19 @@ function buildPopup(d, hid, visited, fromList){
   const backBtn = fromList
     ? `<div onclick="window.hmBackToClusterList && window.hmBackToClusterList()" style="cursor:pointer;font-size:12px;color:var(--teal,#1f6f6b);font-weight:600;margin-bottom:6px;">${escapeHtml(hmT('backToList'))}</div>`
     : '';
+  /* 이 유산에서 열리는 축제. 없으면 아무것도 안 붙는다.
+     축제 이름은 고유명사라 어느 말로 보든 한국어 그대로 둔다. 번역하면 현지에서 못 찾는다.
+     홈페이지가 있는 축제는 이름을 눌러 갈 수 있게 한다(정확한 날짜는 거기서 본다). */
+  const fests = hmFest(d);
+  const festBlock = fests ? `<div class="popup-fest"><div class="popup-fest-h">${escapeHtml(hmT('festHere'))}</div>`
+    + fests.map(f => {
+        const when = hmFestWhen(f.m);
+        const nm = f.u
+          ? `<a href="${escapeHtml(f.u)}" target="_blank" rel="noopener">${escapeHtml(f.n)}</a>`
+          : `<span class="popup-fest-n">${escapeHtml(f.n)}</span>`;
+        return `<div class="popup-fest-i">${nm}${when ? ' <span class="popup-fest-w">· '+escapeHtml(when)+'</span>' : ''}</div>`;
+      }).join('')
+    + '</div>' : '';
   return `<div>
     ${backBtn}
     <span class="popup-cat" style="background:${markerColorFor(d)}">${escapeHtml(catLabel(d.c))}${d.nc ? ' · '+escapeHtml(catLabel(d.nc2 || d.nc)) : ''}</span>
@@ -2426,6 +2550,7 @@ function buildPopup(d, hid, visited, fromList){
     </div>
     ${img}
     <div class="popup-desc">${escapeHtml(d.a||'')}${hmVagueAddr(d) ? '<div class="popup-vague">'+escapeHtml(hmT('vagueAddr'))+'</div>' : ''}${hmDesc(d) ? (hmVagueAddr(d) ? '<div style="margin-top:9px">'+escapeHtml(hmDesc(d))+'</div>' : '<br><br>'+escapeHtml(hmDesc(d))) : ''}</div>
+    ${festBlock}
   </div>`;
 }
 // 원본 사진 주소가 http:// 로 되어 있다(10,280건 전부).
@@ -2534,10 +2659,10 @@ function hmUnent(s){
 window.hmUnent = hmUnent;
 
 function hmDesc(d){
-  if(hmLang === 'en' && d.en_e) return hmUnent(d.en_e);
-  if(hmLang === 'cn' && d.cn_e) return hmUnent(d.cn_e);
-  if(hmLang === 'jp' && d.jp_e) return hmUnent(d.jp_e);
-  return hmUnent(d.e);
+  if(hmLang === 'en' && d.en_e) return hmStripTags(hmUnent(d.en_e));
+  if(hmLang === 'cn' && d.cn_e) return hmStripTags(hmUnent(d.cn_e));
+  if(hmLang === 'jp' && d.jp_e) return hmStripTags(hmUnent(d.jp_e));
+  return hmStripTags(hmUnent(d.e));
 }
 
 function updateCount(n){
@@ -2548,10 +2673,12 @@ function updateCount(n){
   const rg = document.getElementById('regionSelect');
   const sg = document.getElementById('subRegionSelect');
   // 지역을 골랐을 때도 '종류를 선택하세요' 가 뜨면 고장처럼 보인다.
+  const fo = document.getElementById('festOnlyChk');
   const anyChecked = document.querySelector('.catChk:checked') !== null
                      || (sb && sb.value.trim() !== '')
                      || (rg && rg.value !== '')
-                     || (sg && sg.value !== '');
+                     || (sg && sg.value !== '')
+                     || (fo && fo.checked);   // 「축제가 있는 곳만」도 고른 것으로 친다
   const el = document.getElementById('count');
   if(!anyChecked){ el.textContent = hmT('pickHint'); window.hmNothingPicked = true; return; }
   window.hmNothingPicked = false;
@@ -2580,6 +2707,7 @@ function populateFilters(){
       <span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>
     `;
     catList.appendChild(heading);
+    window.__hmLastGroupHeading = heading;   // 맨 아래 「축제가 있는 곳」 줄을 같은 모양으로 붙이려고
 
     const subWrap = document.createElement('div');
     subWrap.className = 'group-sub';
@@ -2681,6 +2809,27 @@ function populateFilters(){
     heading.querySelector('.group-label').addEventListener('click', toggleExpand);
     arrow.addEventListener('click', toggleExpand);
   });
+
+  /* 「축제가 있는 곳만」 — 지정종목 세 줄 아래에 같은 모양으로 한 줄 더 둔다.
+     갈래(종목)가 아니라 거르기 칸이라서 ▶ 로 펼칠 하위 항목이 없다.
+     data_festival.js 가 없으면 이 줄 자체를 만들지 않는다. */
+  if(typeof FEST_DATA !== 'undefined'){
+    const festCount = new Set(MAP_DATA.filter(d => hmFest(d)).map(d => d.n + '|' + (d.s||''))).size;
+    if(festCount > 0){
+      const fh = document.createElement('div');
+      fh.className = 'group-heading';
+      fh.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#fdf3ea;';
+      fh.innerHTML =
+        '<input type="checkbox" id="festOnlyChk" style="width:16px;height:16px;flex:none;cursor:pointer;">'
+      + '<span class="fest-badge" style="flex:none;"><span data-i18n="festBadge">' + escapeHtml(hmT('festBadge')) + '</span></span>'
+      + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>';
+      catList.appendChild(fh);
+      const fchk = fh.querySelector('#festOnlyChk');
+      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); });
+      fchk.addEventListener('change', () => applyFilters());
+    }
+  }
+
   document.querySelectorAll('.catChk').forEach(chk => chk.addEventListener('change', () => {
     // "천연기념물" 체크박스를 직접 켜거나 끄면, 그 안의 동물/식물/지질·지형/천연보호구역
     // 하위 체크박스도 같은 상태로 맞춰줌 (하위만 체크된 채 상위가 꺼져 있어서 아무것도
@@ -2788,9 +2937,12 @@ function applyFilters(){
     const checked = [...document.querySelectorAll('.catChk:checked')].map(c=>c.value);
     const checkedSet = new Set(checked);
     const checkedNat = new Set([...document.querySelectorAll('.natChk:checked')].map(c=>c.value));
+    // 「축제가 있는 곳만」 칸. 켜면 갈래와 상관없이 축제가 있는 곳만 남긴다.
+    const festOnlyEl = document.getElementById('festOnlyChk');
+    const festOnly = !!(festOnlyEl && festOnlyEl.checked);
     // 분류를 하나도 안 골랐더라도, 지역이나 검색어를 골랐으면 전체에서 찾아준다.
     // (예전에는 분류 체크가 비어 있으면 지역을 골라도 한 건도 안 나왔다)
-    const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion);
+    const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion || festOnly);
 
     // 내가 방문한 곳은 분류 체크와 상관없이 항상 지도에 표시한다.
     // (체크를 하나도 안 한 상태로 지도를 열어도 내 발자취는 보이도록)
@@ -2803,7 +2955,11 @@ function applyFilters(){
         const m = allMarkers[i];
         const d = m._d;
         const isVisited = !!(m._hid && visitedSet.has(m._hid));
-        if(useCat && !searchAll && !isVisited){
+        /* 「축제가 있는 곳만」을 켜면 갈래(종목) 고른 것은 제쳐 둔다.
+           국가지정만 켜 둔 채 이 칸을 켰을 때 44곳이 아니라 18곳만 나오면
+           「축제가 있는 곳만」이라는 말과 어긋나 보이기 때문이다. */
+        if(festOnly && !m._fest) continue;
+        if(useCat && !searchAll && !isVisited && !festOnly){
           if(!checkedSet.has(d.c)) continue;
           if(d.c === '천연기념물' && !checkedNat.has(d.nc)) continue;
         }
@@ -2893,20 +3049,26 @@ function applyFilters(){
 
     const clustered = [];
     const visitedOnes = [];
+    const festOnes = [];
     for(let i = 0; i < matched.length; i++){
       const m = matched[i];
-      if(m._hid && visitedSet.has(m._hid)) visitedOnes.push(m); else clustered.push(m);
+      if(m._hid && visitedSet.has(m._hid)) visitedOnes.push(m);
+      else if(m._fest) festOnes.push(m);   // 축제가 있는 곳도 묶음을 거치지 않는다
+      else clustered.push(m);
     }
     // 방문한 곳은 묶음에 넣지 않고 지도에 바로 올린다(전국 지도에서도 개별로 보이도록)
     clusterGroup.clearLayers();
     if(visitedLayer) visitedLayer.clearLayers();
+    if(festSpotLayer) festSpotLayer.clearLayers();
     clusterGroup.addLayers(clustered); // bulk add — much faster than addLayer in a loop
     if(visitedLayer) visitedOnes.forEach(m => visitedLayer.addLayer(m));
+    if(festSpotLayer) festOnes.forEach(m => festSpotLayer.addLayer(m));
     /* 엔터를 눌렀을 때 지도를 결과 쪽으로 옮기려면 '무엇이 걸렸는지'를 알아야 한다.
        applyFilters 는 setTimeout 안에서 끝나므로 결과를 여기에 남겨 둔다. */
     window.hmLastMatched = matched;
     updateCount(matched.length);
     refreshVisitedMarks();
+    refreshFestMarks();
   }, 0);
 }
 
