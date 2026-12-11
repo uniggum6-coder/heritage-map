@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v116 (2026-12-11)">
+  <meta name="hm-build" content="v118 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -175,8 +175,17 @@
   .fest-badge-icon{cursor:pointer;}
   .fest-badge-icon:hover .fest-badge{background:#e6c59b;}
   /* 딱지를 눌렀을 때 뜨는 축제 창 */
-  /* 축제 설명이 긴 것은 600자가 넘는다. 창이 화면을 넘지 않게 담아 둔다. */
-  .festpop-wrap{max-height:62vh;overflow-y:auto;}
+  /* 밀대(스크롤바)를 여기에 또 만들면 안 된다.
+     .leaflet-popup-content 가 이미 max-height 와 overflow 를 가지고 있어서,
+     여기에 또 걸면 밀대가 두 줄로 겹쳐 보인다. 긴 글은 바깥 창이 알아서 담는다.
+     대신 축제 창은 사진까지 들어가 기니, 창을 열 때 바깥 창의 높이를 늘려 준다. */
+  .festpop-wrap{}
+  /* 축제 창만 높이 제한을 푼다.
+     .leaflet-popup-content 에 걸린 max-height:320px 가 Leaflet 이 넣어 주는 높이를
+     도로 눌러 버려서, 사진이 든 창이 320px 로 잘리고 밀대가 생겼다.
+     이 창에서는 그 제한을 없애고 Leaflet 이 정한 높이를 그대로 쓴다. */
+  .festpop-popup .leaflet-popup-content{max-height:none;overflow:visible;}
+  .festpop-popup .leaflet-popup-content.leaflet-popup-scrolled{overflow-y:auto;}
   .festpop-img{width:100%;height:auto;display:block;border-radius:8px;margin-top:9px;background:#f0ece4;}
   .festpop-one{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #ece9e2;}
   .festpop-one:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0;}
@@ -1026,7 +1035,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v116 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v118 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -2255,7 +2264,10 @@ function refreshFestMarks(){
   for(const key in bySpot){
     const sp = bySpot[key];
     const bm = L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:true, zIndexOffset:350});
-    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300});
+    // 축제 창은 사진이 들어가 길다. 보통 창(320px)보다 높이를 넉넉히 준다.
+    // 이 값이 .leaflet-popup-content 의 max-height 를 덮어써서 밀대가 하나만 생긴다.
+    const fh = Math.max(320, Math.round((window.innerHeight || 700) * 0.6));
+    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:300, maxHeight:fh, className:'festpop-popup'});
     bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[0,-6], opacity:0.92, className:'marker-tip'});
     festLayer.addLayer(bm);
   }
@@ -3238,15 +3250,17 @@ function applyFilters(){
     // 「축제가 있는 곳만」 칸. 켜면 갈래와 상관없이 축제가 있는 곳만 남긴다.
     const festOnlyEl = document.getElementById('festOnlyChk');
     const festChecked = !!(festOnlyEl && festOnlyEl.checked);
-    // 달을 골랐으면 「축제가 있는 곳」을 켠 것으로 친다.
-    const festOnly = festChecked || hmFestMonthSel.size > 0 || hmFestShowAll;
-    /* 체크만 하고 달도 안 고르고 「모두 보기」도 안 누른 상태.
-       이때는 지도를 비워 두고 「달을 고르거나 모두 보기를 누르세요」만 알려 준다. */
-    const festWaiting = festChecked && !hmFestMonthSel.size && !hmFestShowAll;
-    window.hmFestWaiting = festWaiting;
+    /* 축제는 「바꾸기」가 아니라 「더하기」다.
+       자연유산을 켜 둔 채 축제를 켜면 둘 다 보여야 한다. 예전에는 축제를 켜는 순간
+       다른 갈래가 통째로 사라졌는데, 그건 고른 것을 빼앗는 셈이라 옳지 않다.
+       festShow 는 「축제를 지도에 띄울 상태인가」다. 달을 골랐거나 「모두 보기」를 눌렀을 때만 참이다. */
+    const festShow = hmFestMonthSel.size > 0 || hmFestShowAll;
+    // 켜 놓고 아직 달도 「모두 보기」도 안 고른 상태. 다른 갈래마저 없을 때만 안내를 띄운다.
+    const festWaiting = festChecked && !festShow;
     // 분류를 하나도 안 골랐더라도, 지역이나 검색어를 골랐으면 전체에서 찾아준다.
     // (예전에는 분류 체크가 비어 있으면 지역을 골라도 한 건도 안 나왔다)
-    const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion || festOnly);
+    const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion);
+    window.hmFestWaiting = festWaiting && checkedSet.size === 0 && !q && !region && !subRegion;
 
     // 내가 방문한 곳은 분류 체크와 상관없이 항상 지도에 표시한다.
     // (체크를 하나도 안 한 상태로 지도를 열어도 내 발자취는 보이도록)
@@ -3255,17 +3269,13 @@ function applyFilters(){
     // 한 번 훑는 일을 함수로 뺐다. 아래에서 조건을 풀어 한 번 더 부르기 때문이다.
     function collect(useCat, useRegion){
       const out = [];
-      if(festWaiting) return out;   // 달을 고르기 전까지는 아무것도 안 띄운다
       for(let i = 0; i < allMarkers.length; i++){
         const m = allMarkers[i];
         const d = m._d;
         const isVisited = !!(m._hid && visitedSet.has(m._hid));
-        /* 「축제가 있는 곳만」을 켜면 갈래(종목) 고른 것은 제쳐 둔다.
-           국가지정만 켜 둔 채 이 칸을 켰을 때 44곳이 아니라 18곳만 나오면
-           「축제가 있는 곳만」이라는 말과 어긋나 보이기 때문이다. */
-        if(festOnly && !m._fest) continue;
-        if(hmFestMonthSel.size && !hmFestHasMonth(d, hmFestMonthSel)) continue;   // 고른 달에 축제가 없으면 뺀다
-        if(useCat && !searchAll && !isVisited && !festOnly){
+        // 이 유산이 「축제」 쪽으로 걸러져 들어오는가
+        const festOk = festShow && m._fest && hmFestHasMonth(d, hmFestMonthSel);
+        if(useCat && !searchAll && !isVisited && !festOk){
           if(!checkedSet.has(d.c)) continue;
           if(d.c === '천연기념물' && !checkedNat.has(d.nc)) continue;
         }
