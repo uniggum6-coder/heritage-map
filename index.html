@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v112 (2026-12-11)">
+  <meta name="hm-build" content="v113 (2026-12-11)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1007,7 +1007,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v112 (2026-12-11)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v113 (2026-12-11)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1291,6 +1291,7 @@ const I18N = {
     festFind: '네이버에서 {y}년 날짜 찾기',
     festPickMonth: '언제 가 볼까',
     festAllMonths: '모두 보기',
+    festPickHint: '달을 고르거나 「모두 보기」를 누르세요',
     festMonthNote: '2026년 12월에 받은 공공데이터 기준입니다. 축제마다 열린 해와 날짜는 눌러서 보세요.',
     clusterListHint: '이 위치에 {n}건이 있어요. 항목을 선택하세요.',
     catCountUnit: '{n}건',
@@ -1393,6 +1394,7 @@ const I18N = {
     festFind: 'Search Naver for {y} dates',
     festPickMonth: 'When to go',
     festAllMonths: 'Show all',
+    festPickHint: 'Pick a month, or tap “Show all”',
     festMonthNote: 'Based on open data downloaded in December 2026. Tap a festival for its year and dates.',
     clusterListHint: 'There are {n} items at this location. Please select one.',
     catCountUnit: '{n}',
@@ -1495,6 +1497,7 @@ const I18N = {
     festFind: '在Naver查找{y}年日期',
     festPickMonth: '什么时候去',
     festAllMonths: '显示全部',
+    festPickHint: '请选择月份，或点击「显示全部」',
     festMonthNote: '以2026年12月下载的公共数据为准。各节庆的年份与日期请点击查看。',
     clusterListHint: '此位置有{n}项，请选择一项。',
     catCountUnit: '{n}项',
@@ -1597,6 +1600,7 @@ const I18N = {
     festFind: 'Naverで{y}年の日程を調べる',
     festPickMonth: 'いつ行こうか',
     festAllMonths: 'すべて表示',
+    festPickHint: '月を選ぶか「すべて表示」を押してください',
     festMonthNote: '2026年12月に取得した公共データに基づきます。祭りごとの年と日付はタップしてご確認ください。',
     clusterListHint: 'この場所には{n}件あります。項目を選択してください。',
     catCountUnit: '{n}件',
@@ -1700,6 +1704,9 @@ function hmFestHasMonth(d, sel){
   return fs.some(f => { const ms = hmFestMonths(f); for(const m of sel) if(ms.has(m)) return true; return false; });
 }
 const hmFestMonthSel = new Set();   // 비어 있으면 달을 가리지 않는다
+/* 「축제가 있는 곳」만 켜고 달도 안 고르고 「모두 보기」도 안 눌렀으면 지도에 아무것도 안 띄운다.
+   체크만 했는데 55곳이 와르르 뜨면 달을 고를 틈이 없기 때문이다. */
+let hmFestShowAll = false;
 
 function hmMonthLabel(m){
   if(hmLang === 'en') return (typeof HM_MON_EN !== 'undefined' && HM_MON_EN[m-1]) ? HM_MON_EN[m-1] : String(m);
@@ -1832,7 +1839,9 @@ function applyLanguage(lang, autoGuess){
   // "N건 표시 중" 문구도 언어에 맞게 다시 그림
   if(window.hmLastFilteredCount != null){
     const el = document.getElementById('count');
-    if(el) el.textContent = window.hmNothingPicked ? hmT('pickHint') : (window.hmLastFilteredCount.toLocaleString() + hmT('countSuffix'));
+    if(el) el.textContent = window.hmFestWaiting ? hmT('festPickHint')
+                          : (window.hmNothingPicked ? hmT('pickHint')
+                          : (window.hmLastFilteredCount.toLocaleString() + hmT('countSuffix')));
   }
   // 이미 지도에 그려진 마커들의 툴팁/팝업도 언어 전환에 맞게 새로 그림
   // (최초 페이지 로드 시점의 호출에서는 아직 마커가 없어 아무 것도 하지 않고 조용히 지나감)
@@ -2879,6 +2888,8 @@ function updateCount(n){
                      || (sg && sg.value !== '')
                      || (fo && fo.checked);   // 「축제가 있는 곳만」도 고른 것으로 친다
   const el = document.getElementById('count');
+  // 축제를 켜 놓고 아직 달도 「모두 보기」도 안 고른 상태면 그렇게 알려 준다.
+  if(window.hmFestWaiting){ el.textContent = hmT('festPickHint'); window.hmNothingPicked = true; return; }
   if(!anyChecked){ el.textContent = hmT('pickHint'); window.hmNothingPicked = true; return; }
   window.hmNothingPicked = false;
   el.textContent = n.toLocaleString() + hmT('countSuffix');
@@ -3024,8 +3035,10 @@ function populateFilters(){
       + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>';
       catList.appendChild(fh);
       const fchk = fh.querySelector('#festOnlyChk');
-      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); hmCollapseAfterPick(); });
-      fchk.addEventListener('change', () => { applyFilters(); hmCollapseAfterPick(); });
+      /* 「축제가 있는 곳」을 켤 때는 창을 접지 않는다. 바로 아래 달 칸을 골라야 하기 때문이다.
+         창은 달을 고르거나 「모두 보기」를 눌렀을 때 접힌다. */
+      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); });
+      fchk.addEventListener('change', () => { applyFilters(); });
 
       /* 달 고르기 — 「이번 달에 뭐 하나」를 보고 갈 데를 정하라고 둔다.
          달을 누르면 「축제가 있는 곳」도 같이 켜진다. 두 번 누르게 하지 않으려고. */
@@ -3040,6 +3053,7 @@ function populateFilters(){
         + [1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
             '<button type="button" class="fest-mon" data-mon="' + m + '">' + escapeHtml(hmMonthLabel(m)) + '</button>').join('')
         + '</div>'
+        + '<button type="button" class="fest-mon-all" id="festMonthAll" data-i18n="festAllMonths">' + escapeHtml(hmT('festAllMonths')) + '</button>'
         + '<div class="fest-month-note" data-i18n="festMonthNote">' + escapeHtml(hmT('festMonthNote')) + '</div>';
       catList.appendChild(mw);
 
@@ -3049,20 +3063,31 @@ function populateFilters(){
         mw.querySelectorAll('.fest-mon').forEach(btn => {
           btn.classList.toggle('on', hmFestMonthSel.has(+btn.dataset.mon));
         });
+        const all = document.getElementById('festMonthAll');
+        if(all) all.classList.toggle('on', hmFestShowAll && !hmFestMonthSel.size);
       }
       mw.querySelectorAll('.fest-mon').forEach(btn => btn.addEventListener('click', () => {
         const m = +btn.dataset.mon;
         if(hmFestMonthSel.has(m)) hmFestMonthSel.delete(m);   // 또 누르면 풀린다
         else hmFestMonthSel.add(m);                           // 여러 달을 함께 고를 수 있다
+        hmFestShowAll = false;
         if(hmFestMonthSel.size && !fchk.checked) fchk.checked = true;
         paintMonths();
         applyFilters();
         hmCollapseAfterPick();
       }));
       /* 체크를 켜면 달 칸을 펴고, 끄면 접으면서 골라 둔 달도 푼다. */
+      mw.querySelector('#festMonthAll').addEventListener('click', () => {
+        hmFestMonthSel.clear();
+        hmFestShowAll = true;
+        if(!fchk.checked) fchk.checked = true;
+        paintMonths(); applyFilters(); hmCollapseAfterPick();
+      });
       function syncMonthBox(){
         mw.style.display = fchk.checked ? 'block' : 'none';
-        if(!fchk.checked && hmFestMonthSel.size){ hmFestMonthSel.clear(); paintMonths(); applyFilters(); }
+        if(!fchk.checked && (hmFestMonthSel.size || hmFestShowAll)){
+          hmFestMonthSel.clear(); hmFestShowAll = false; paintMonths(); applyFilters();
+        }
         // 펼친 칸이 화면 밖에 있으면 보이는 데까지 끌어올린다
         if(fchk.checked){ try{ mw.scrollIntoView({block:'nearest'}); }catch(e){} }
       }
@@ -3186,8 +3211,13 @@ function applyFilters(){
     const checkedNat = new Set([...document.querySelectorAll('.natChk:checked')].map(c=>c.value));
     // 「축제가 있는 곳만」 칸. 켜면 갈래와 상관없이 축제가 있는 곳만 남긴다.
     const festOnlyEl = document.getElementById('festOnlyChk');
+    const festChecked = !!(festOnlyEl && festOnlyEl.checked);
     // 달을 골랐으면 「축제가 있는 곳」을 켠 것으로 친다.
-    const festOnly = !!((festOnlyEl && festOnlyEl.checked) || hmFestMonthSel.size);
+    const festOnly = festChecked || hmFestMonthSel.size > 0 || hmFestShowAll;
+    /* 체크만 하고 달도 안 고르고 「모두 보기」도 안 누른 상태.
+       이때는 지도를 비워 두고 「달을 고르거나 모두 보기를 누르세요」만 알려 준다. */
+    const festWaiting = festChecked && !hmFestMonthSel.size && !hmFestShowAll;
+    window.hmFestWaiting = festWaiting;
     // 분류를 하나도 안 골랐더라도, 지역이나 검색어를 골랐으면 전체에서 찾아준다.
     // (예전에는 분류 체크가 비어 있으면 지역을 골라도 한 건도 안 나왔다)
     const searchAll = checkedSet.size === 0 && (!!q || !!region || !!subRegion || festOnly);
@@ -3199,6 +3229,7 @@ function applyFilters(){
     // 한 번 훑는 일을 함수로 뺐다. 아래에서 조건을 풀어 한 번 더 부르기 때문이다.
     function collect(useCat, useRegion){
       const out = [];
+      if(festWaiting) return out;   // 달을 고르기 전까지는 아무것도 안 띄운다
       for(let i = 0; i < allMarkers.length; i++){
         const m = allMarkers[i];
         const d = m._d;
