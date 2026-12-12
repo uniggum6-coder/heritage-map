@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v128 (2026-12-12)">
+  <meta name="hm-build" content="v131 (2026-12-12)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -241,6 +241,8 @@
   .festpop-find{display:inline-block;padding:7px 12px;border-radius:7px;background:#eef3f2;
                 color:#1f6f6b !important;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #cfe0dd;}
   .festpop-tel{display:inline-block;margin-top:7px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
+  .festpop-other{margin-top:10px;font-size:11.5px;color:#9a8f80;}
+  .popup-fest-other{margin-top:6px;font-size:11.5px;color:#9a8f80;}
   .festpop-at{margin-top:12px;padding-top:9px;border-top:1px solid #ece9e2;font-size:12px;color:#6f6f69;}
   .festpop-at b{color:#1f6f6b;cursor:pointer;border-bottom:1px solid #bcd6d4;font-weight:600;}
   /* 달 고르기 */
@@ -1076,7 +1078,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v128 (2026-12-12)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v131 (2026-12-12)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1373,6 +1375,8 @@ const I18N = {
     festHereNear: '가까이에서 열리는 축제',
     festBadge: '축제',
     festWhen: '해마다 {m}월쯤',
+    festWhenMany: '해마다 여러 달에 걸쳐',
+    festOtherTimes: '이 자리에는 다른 때 열리는 축제도 {n}가지 있습니다',
     festCat: '축제가 있는 곳',
     festSite: '축제 누리집 열기',
     festTel: '전화로 물어보기',
@@ -1479,6 +1483,8 @@ const I18N = {
     festHereNear: 'Festivals held nearby',
     festBadge: 'Festival',
     festWhen: 'every year around {m}',
+    festWhenMany: 'every year over several months',
+    festOtherTimes: '{n} more festival(s) are held here at other times',
     festCat: 'Places with a festival',
     festSite: 'Open the festival website',
     festTel: 'Call to ask',
@@ -1585,6 +1591,8 @@ const I18N = {
     festHereNear: '附近举办的节庆',
     festBadge: '节庆',
     festWhen: '每年{m}月前后',
+    festWhenMany: '每年跨越数月',
+    festOtherTimes: '此处还有{n}个在其他时期举办的节庆',
     festCat: '有节庆的地方',
     festSite: '打开节庆官网',
     festTel: '电话咨询',
@@ -1691,6 +1699,8 @@ const I18N = {
     festHereNear: '近くで開かれる祭り',
     festBadge: '祭り',
     festWhen: '毎年{m}月ごろ',
+    festWhenMany: '毎年数か月にわたって',
+    festOtherTimes: 'この場所では他の時期にも{n}件の祭りが開かれます',
     festCat: '祭りがある場所',
     festSite: '祭りの公式サイトを開く',
     festTel: '電話で問い合わせ',
@@ -1830,6 +1840,9 @@ function hmFestFindLabel(){
    연·월·일을 박지 않는 까닭은 data_festival.js 머리글에 적어 두었다. */
 function hmFestWhen(months){
   if(!months || !months.length) return '';
+  /* 「2026 섬 방문의 해」처럼 열 달을 걸치는 것이 있다.
+     「해마다 3·4·5·6·7·8·9·10·11·12월쯤」은 읽히지 않으므로 뭉뚱그린다. */
+  if(months.length >= 5) return hmT('festWhenMany');
   // 영어는 숫자 대신 달 이름을 쓴다. 「around 10 every year」는 말이 안 되므로.
   const txt = (hmLang === 'en')
     ? months.map(m => (typeof HM_MON_EN !== 'undefined' && HM_MON_EN[m-1]) ? HM_MON_EN[m-1] : m).join(' & ')
@@ -2331,9 +2344,27 @@ function hmUnent(s){
   }catch(e){ return t; }
 }
 
+/* 고른 달에 맞는 축제만 남긴다.
+   한 자리에 축제가 여럿 있을 때, 12월을 골랐는데 5월 축제가 맨 위에 뜨면
+   고장난 줄 안다(여수 거북선축제·익산 근대역사문화축전에서 겪었다).
+   맞는 것이 하나도 없으면 원래대로 다 보여 준다(그 자리는 다른 까닭으로 떴을 것이다). */
+function hmFestPickMonth(fests){
+  const sel = (typeof hmFestMonthSel !== 'undefined') ? hmFestMonthSel : null;
+  if(!sel || !sel.size || !fests || !fests.length) return {shown: fests, hidden: 0};
+  const keep = fests.filter(function(f){
+    const ms = hmFestMonths(f);
+    for(const m of sel){ if(ms.has(m)) return true; }
+    return false;
+  });
+  if(!keep.length) return {shown: fests, hidden: 0};
+  return {shown: keep, hidden: fests.length - keep.length};
+}
+
 function buildFestPopup(d, hid){
-  const fests = hmFest(d);
-  if(!fests) return '';
+  const all = hmFest(d);
+  if(!all) return '';
+  const picked = hmFestPickMonth(all);
+  const fests = picked.shown;
   /* near:1 은 「그 유산 자리에서 열리는 축제」가 아니라 「가까이에서 열리는 축제」다.
      박물관 옆 행사처럼 걸어갈 수는 있어도 축제와 유산 사이에 이야기가 없는 경우로,
      「열리는 곳 · 백자유개호」라고 쓰면 그 항아리에서 축제를 하는 것처럼 읽힌다.
@@ -2379,6 +2410,7 @@ function buildFestPopup(d, hid){
   return `<div class="festpop-wrap">
     <span class="popup-cat" style="background:#f0d5b4;color:#8a5520">${escapeHtml(hmT('festBadge'))}</span>
     ${body}
+    ${picked.hidden ? '<div class="festpop-other">'+escapeHtml(hmT('festOtherTimes').replace('{n}', picked.hidden))+'</div>' : ''}
     <div class="festpop-at">${escapeHtml(hmT(allNear ? 'festNear' : 'festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
   </div>`;
 }
@@ -2988,7 +3020,9 @@ function buildPopup(d, hid, visited, fromList){
   /* 이 유산에서 열리는 축제. 없으면 아무것도 안 붙는다.
      축제 이름은 고유명사라 어느 말로 보든 한국어 그대로 둔다. 번역하면 현지에서 못 찾는다.
      홈페이지가 있는 축제는 이름을 눌러 갈 수 있게 한다(정확한 날짜는 거기서 본다). */
-  const fests = hmFest(d);
+  const festAll = hmFest(d);
+  const festPick = hmFestPickMonth(festAll);
+  const fests = festPick.shown;
   const festBlock = fests ? `<div class="popup-fest"><div class="popup-fest-h">${escapeHtml(hmT(fests.every(function(f){return !!f.near;}) ? 'festHereNear' : 'festHere'))}</div>`
     + fests.map(f => {
         const when = hmFestWhen(f.m);
@@ -2997,6 +3031,7 @@ function buildPopup(d, hid, visited, fromList){
           : `<span class="popup-fest-n">${escapeHtml(f.n)}</span>`;
         return `<div class="popup-fest-i">${nm}${when ? ' <span class="popup-fest-w">· '+escapeHtml(when)+'</span>' : ''}</div>`;
       }).join('')
+    + (festPick.hidden ? '<div class="popup-fest-other">'+escapeHtml(hmT('festOtherTimes').replace('{n}', festPick.hidden))+'</div>' : '')
     + '</div>' : '';
   return `<div>
     ${backBtn}
