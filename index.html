@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v125 (2026-12-12)">
+  <meta name="hm-build" content="v127 (2026-12-12)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1076,7 +1076,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v125 (2026-12-12)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v127 (2026-12-12)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1104,6 +1104,7 @@
 <script src="data_map.js"></script>
 <script src="data_intangible.js"></script>
 <script src="data_intangible_new.js"></script>
+<script src="data_intangible_spot.js"></script>
 <script src="data_map_additions.js"></script>
 <script src="data_map_new.js"></script>
 <script>MAP_DATA.push(...MAP_DATA_ADDITIONS);
@@ -1122,6 +1123,26 @@ if(typeof MAP_DATA_HIDE !== "undefined"){
 if(typeof MAP_DATA_NEW !== "undefined") MAP_DATA.push(...MAP_DATA_NEW);
 /* ③ 무형유산도 같은 식으로. 빠진 것을 더하고, 지정일이 틀린 것을 고친다. */
 if(typeof INTANGIBLE_NEW !== "undefined") INTANGIBLE_DATA.push(...INTANGIBLE_NEW);
+/* ④ 무형유산 가운데 자리를 아는 것은 지도에도 점으로 찍는다.
+      무형유산 자료에는 좌표가 없어서 지금까지 목록에만 있었다. data_intangible_spot.js 에
+      「그 무형유산을 보여 주는 축제가 열리는 자리」를 적어 두었으니, 그 좌표를 붙여
+      MAP_DATA 에 넣는다. 그러면 점·거르기·찾기·창이 다른 유산과 똑같이 돌아간다.
+      설명·사진·지정일은 data_intangible.js 것을 그대로 쓴다(한 곳에만 둔다). */
+if(typeof INTANGIBLE_SPOT !== "undefined"){
+  var hmIntanByName = {};
+  INTANGIBLE_DATA.forEach(function(x){ if(!hmIntanByName[x.n]) hmIntanByName[x.n] = x; });
+  INTANGIBLE_SPOT.forEach(function(sp){
+    var src = hmIntanByName[sp.n];
+    if(!src || !sp.la || !sp.lo) return;
+    var row = {};
+    for(var k in src) row[k] = src[k];
+    row.la = sp.la; row.lo = sp.lo;
+    if(sp.a) row.a = sp.a;
+    if(sp.note) row.e = sp.note + (row.e ? '\n\n' + row.e : '');
+    row.g = '무형유산';
+    MAP_DATA.push(row);
+  });
+}
 if(typeof INTANGIBLE_FIX_DATE !== "undefined"){
   for(let i = 0; i < INTANGIBLE_DATA.length; i++){
     const t = INTANGIBLE_DATA[i];
@@ -1349,12 +1370,14 @@ const I18N = {
     unknownDate: '지정일 미상',
     vagueAddr: '자세한 주소가 공개되지 않아 대략적인 위치입니다',
     festHere: '여기서 열리는 축제',
+    festHereNear: '가까이에서 열리는 축제',
     festBadge: '축제',
     festWhen: '해마다 {m}월쯤',
     festCat: '축제가 있는 곳',
     festSite: '축제 누리집 열기',
     festTel: '전화로 물어보기',
     festAt: '열리는 곳',
+    festNear: '가까운 국가유산',
     festMore: '유산 설명 보기',
     festDates: '{y}년에는 {range}',
     festFind: '네이버에서 {y}년 날짜 찾기',
@@ -1453,12 +1476,14 @@ const I18N = {
     unknownDate: 'Date unknown',
     vagueAddr: 'The exact address is not disclosed, so this is an approximate location.',
     festHere: 'Festivals held here',
+    festHereNear: 'Festivals held nearby',
     festBadge: 'Festival',
     festWhen: 'every year around {m}',
     festCat: 'Places with a festival',
     festSite: 'Open the festival website',
     festTel: 'Call to ask',
     festAt: 'Held at',
+    festNear: 'Heritage nearby',
     festMore: 'See the heritage description',
     festDates: 'In {y}: {range}',
     festFind: 'Search Naver for {y} dates',
@@ -1557,12 +1582,14 @@ const I18N = {
     unknownDate: '指定日期不详',
     vagueAddr: '详细地址未公开，此为大致位置。',
     festHere: '这里举办的节庆',
+    festHereNear: '附近举办的节庆',
     festBadge: '节庆',
     festWhen: '每年{m}月前后',
     festCat: '有节庆的地方',
     festSite: '打开节庆官网',
     festTel: '电话咨询',
     festAt: '举办地点',
+    festNear: '附近的国家遗产',
     festMore: '查看遗产说明',
     festDates: '{y}年：{range}',
     festFind: '在Naver查找{y}年日期',
@@ -1661,12 +1688,14 @@ const I18N = {
     unknownDate: '指定日不明',
     vagueAddr: '詳しい住所が公開されていないため、おおよその位置です。',
     festHere: 'ここで開かれる祭り',
+    festHereNear: '近くで開かれる祭り',
     festBadge: '祭り',
     festWhen: '毎年{m}月ごろ',
     festCat: '祭りがある場所',
     festSite: '祭りの公式サイトを開く',
     festTel: '電話で問い合わせ',
     festAt: '開催地',
+    festNear: '近くの国家遺産',
     festMore: '遺産の説明を見る',
     festDates: '{y}年は{range}',
     festFind: 'Naverで{y}年の日程を調べる',
@@ -2011,12 +2040,16 @@ const CAT_GROUPS = {
   //      문화유산이 아니므로 파란 「시도지정 문화유산」에 넣으면 안 된다.
   "자연유산": ["천연기념물","명승","시도자연유산","자연유산자료"],
   "국가지정 문화유산": ["국보","보물","사적","국가민속문화유산","국가등록문화유산"],
-  "시도지정 문화유산": ["시도유형문화유산","시도민속문화유산","시도기념물","문화유산자료"]
+  "시도지정 문화유산": ["시도유형문화유산","시도민속문화유산","시도기념물","문화유산자료"],
+  /* v127: 무형유산도 지도에 올렸다. 자리를 아는 것만 올라가므로 수가 적다.
+     춤·소리·놀이라 문화유산 묶음에 끼워 넣지 않고 따로 둔다. */
+  "무형유산": ["국가무형유산","시도무형유산"]
 };
 const GROUP_COLORS = {
   "자연유산": "#2e8b57",
   "국가지정 문화유산": "#c0392b",
-  "시도지정 문화유산": "#2980b9"
+  "시도지정 문화유산": "#2980b9",
+  "무형유산": "#7d4fa8"
 };
 const CAT_TO_GROUP = {};
 Object.entries(CAT_GROUPS).forEach(([g, cats]) => cats.forEach(c => CAT_TO_GROUP[c] = g));
@@ -2032,6 +2065,9 @@ const CAT_I18N = {
   "자연유산": { en: "Natural Heritage", cn: "自然遗产", jp: "自然遺産" },
   "국가지정 문화유산": { en: "State-Designated Cultural Heritage", cn: "国家指定文化遗产", jp: "国家指定文化遺産" },
   "시도지정 문화유산": { en: "City/Province-Designated Cultural Heritage", cn: "市·道指定文化遗产", jp: "市·道指定文化遺産" },
+  "무형유산": { en: "Intangible Heritage", cn: "无形遗产", jp: "無形遺産" },
+  "국가무형유산": { en: "National Intangible Heritage", cn: "国家无形遗产", jp: "国家無形遺産" },
+  "시도무형유산": { en: "City/Province Intangible Heritage", cn: "市·道无形遗产", jp: "市·道無形遺産" },
   "천연기념물": { en: "Natural Monument", cn: "天然纪念物", jp: "天然記念物" },
   "명승": { en: "Scenic Site", cn: "名胜", jp: "名勝" },
   "국보": { en: "National Treasure", cn: "国宝", jp: "国宝" },
@@ -2298,6 +2334,11 @@ function hmUnent(s){
 function buildFestPopup(d, hid){
   const fests = hmFest(d);
   if(!fests) return '';
+  /* near:1 은 「그 유산 자리에서 열리는 축제」가 아니라 「가까이에서 열리는 축제」다.
+     박물관 옆 행사처럼 걸어갈 수는 있어도 축제와 유산 사이에 이야기가 없는 경우로,
+     「열리는 곳 · 백자유개호」라고 쓰면 그 항아리에서 축제를 하는 것처럼 읽힌다.
+     이 자리의 축제가 모두 near 일 때만 말을 「가까운 국가유산」으로 바꾼다. */
+  const allNear = fests.every(function(f){ return !!f.near; });
   const body = fests.map(f => {
     const when = hmFestWhen(f.m);
     const dates = hmFestDates(f);
@@ -2338,7 +2379,7 @@ function buildFestPopup(d, hid){
   return `<div class="festpop-wrap">
     <span class="popup-cat" style="background:#f0d5b4;color:#8a5520">${escapeHtml(hmT('festBadge'))}</span>
     ${body}
-    <div class="festpop-at">${escapeHtml(hmT('festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
+    <div class="festpop-at">${escapeHtml(hmT(allNear ? 'festNear' : 'festAt'))} · <b onclick="window.hmOpenHeritage && window.hmOpenHeritage('${hid}')">${escapeHtml(hmName(d))}</b></div>
   </div>`;
 }
 
@@ -2948,7 +2989,7 @@ function buildPopup(d, hid, visited, fromList){
      축제 이름은 고유명사라 어느 말로 보든 한국어 그대로 둔다. 번역하면 현지에서 못 찾는다.
      홈페이지가 있는 축제는 이름을 눌러 갈 수 있게 한다(정확한 날짜는 거기서 본다). */
   const fests = hmFest(d);
-  const festBlock = fests ? `<div class="popup-fest"><div class="popup-fest-h">${escapeHtml(hmT('festHere'))}</div>`
+  const festBlock = fests ? `<div class="popup-fest"><div class="popup-fest-h">${escapeHtml(hmT(fests.every(function(f){return !!f.near;}) ? 'festHereNear' : 'festHere'))}</div>`
     + fests.map(f => {
         const when = hmFestWhen(f.m);
         const nm = f.u
