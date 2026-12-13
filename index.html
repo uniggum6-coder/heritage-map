@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v142 (2026-12-13)">
+  <meta name="hm-build" content="v143 (2026-12-13)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -174,14 +174,14 @@
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
   .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
   /* v142: 「종 자체 ↔ 사는 자리」 서로 건너가는 줄 */
-  .popup-sp{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
-  .popup-sp-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
-  .popup-sp-i{font-size:12.5px;line-height:1.55;color:#1f6f6b;font-weight:600;cursor:pointer;}
-  .popup-sp-i:hover{text-decoration:underline;}
-  .scard-home{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
-  .scard-home-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
-  .scard-home-i{font-size:12.5px;line-height:1.55;color:#1f6f6b;font-weight:600;cursor:pointer;}
-  .scard-home-i:hover{text-decoration:underline;}
+  /* 글 속에 묻히지 않게 연한 상자로 감싸고, 긴 설명 위(제목 바로 아래)에 둔다.
+     맨 아래에 두었더니 설명을 한참 밀어 내려야 보였다. */
+  .popup-sp, .scard-home{margin:8px 0 2px;padding:8px 10px;border-radius:8px;
+    background:#f1f6f3;border:1px solid #d9e6df;}
+  .popup-sp-h, .scard-home-h{font-size:11px;color:#6b7d74;margin-bottom:3px;}
+  .popup-sp-i, .scard-home-i{font-size:12.5px;line-height:1.55;color:#1f6f6b;
+    font-weight:700;cursor:pointer;}
+  .popup-sp-i:hover, .scard-home-i:hover{text-decoration:underline;}
   /* 지도 위 점에 얹는 주황 「축제」 딱지 */
   /* 살구빛 파스텔. 갈래 빛깔(빨강·파랑·초록) 어느 것과도 겹치지 않으면서
      지도 위에서 튀지 않는다. 글씨는 짙은 갈색이라야 읽힌다. */
@@ -1134,7 +1134,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v142 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v143 (2026-12-13)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3259,6 +3259,7 @@ function buildPopup(d, hid, visited, fromList){
     <span class="popup-cat" style="background:${markerColorFor(d)}">${escapeHtml(catLabel(d.c))}${d.nc ? ' · '+escapeHtml(catLabel(d.nc2 || d.nc)) : ''}</span>
     <div class="popup-title">${escapeHtml(hmName(d))}</div>
     <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}</div>
+    ${hmSpeciesLink(d)}
     <div class="popup-btn-row">
       ${verifyBtn}
       <a class="popup-map-btn" href="${kakaoUrl}" target="_blank" rel="noopener">${escapeHtml(hmT('kakaoBtn'))}</a>
@@ -3267,7 +3268,6 @@ function buildPopup(d, hid, visited, fromList){
     ${img}
     <div class="popup-desc">${escapeHtml(d.a||'')}${hmVagueAddr(d) ? '<div class="popup-vague">'+escapeHtml(hmT('vagueAddr'))+'</div>' : ''}${hmDesc(d) ? (hmVagueAddr(d) ? '<div style="margin-top:9px">'+escapeHtml(hmDesc(d))+'</div>' : '<br><br>'+escapeHtml(hmDesc(d))) : ''}</div>
     ${festBlock}
-    ${hmSpeciesLink(d)}
   </div>`;
 }
 
@@ -4537,8 +4537,8 @@ function renderSpecies(){
       <span class="tag" style="background:${groupColorFor(d.c)}">${escapeHtml(d.c)} · ${escapeHtml(catLabel(d.nc2 || d.g))}</span>
       <h4>${escapeHtml(d.n)}</h4>
       <div class="meta">${escapeHtml(hmPlace(d))}</div>
-      <div class="desc">${escapeHtml(hmUnent(d.e||''))}</div>
       ${hmHomeLink(d.n)}
+      <div class="desc">${escapeHtml(hmUnent(d.e||''))}</div>
     `;
     wrap.appendChild(div);
   });
