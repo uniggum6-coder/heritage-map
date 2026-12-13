@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v141 (2026-12-13)">
+  <meta name="hm-build" content="v142 (2026-12-13)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -173,6 +173,15 @@
   .popup-fest-i a{color:#1f6f6b;font-weight:600;text-decoration:none;border-bottom:1px solid #bcd6d4;}
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
   .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
+  /* v142: 「종 자체 ↔ 사는 자리」 서로 건너가는 줄 */
+  .popup-sp{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
+  .popup-sp-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
+  .popup-sp-i{font-size:12.5px;line-height:1.55;color:#1f6f6b;font-weight:600;cursor:pointer;}
+  .popup-sp-i:hover{text-decoration:underline;}
+  .scard-home{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
+  .scard-home-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
+  .scard-home-i{font-size:12.5px;line-height:1.55;color:#1f6f6b;font-weight:600;cursor:pointer;}
+  .scard-home-i:hover{text-decoration:underline;}
   /* 지도 위 점에 얹는 주황 「축제」 딱지 */
   /* 살구빛 파스텔. 갈래 빛깔(빨강·파랑·초록) 어느 것과도 겹치지 않으면서
      지도 위에서 튀지 않는다. 글씨는 짙은 갈색이라야 읽힌다. */
@@ -1125,7 +1134,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v141 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v142 (2026-12-13)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1374,6 +1383,8 @@ const I18N = {
     tabListBtn: '무형유산 목록 보기 →',
     showMapBtn: '지도 보기 →',
     allInGroup: '전부',
+    alsoSpecies: '이 종(種) 자체도 천연기념물이에요',
+    alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
     sfRegion: '지역을 <b>{v}</b>(으)로 바꿨어요.',
@@ -1485,6 +1496,8 @@ const I18N = {
     tabListBtn: 'View Intangible Heritage List →',
     showMapBtn: 'Show map →',
     allInGroup: 'All',
+    alsoSpecies: 'The species itself is also a Natural Monument',
+    alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
     sfRegion: 'Region set to <b>{v}</b>.',
@@ -1596,6 +1609,8 @@ const I18N = {
     tabListBtn: '查看非物质遗产列表 →',
     showMapBtn: '查看地图 →',
     allInGroup: '全部',
+    alsoSpecies: '该物种本身也是天然纪念物',
+    alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
     sfRegion: '地区已改为<b>{v}</b>。',
@@ -1707,6 +1722,8 @@ const I18N = {
     tabListBtn: '無形遺産リストを見る →',
     showMapBtn: '地図を見る →',
     allInGroup: 'すべて',
+    alsoSpecies: 'この種そのものも天然記念物です',
+    alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
     sfRegion: '地域を<b>{v}</b>に変更しました。',
@@ -2152,6 +2169,48 @@ function hmOpenSubOf(chk){
     window.__hmNoCollapseOnce = true;
   }
 }
+/* ──────────────────────────────────────────────────────────────
+   종 자체 ↔ 그 종이 사는 자리   (v142, 2026-12-13)
+
+   천연기념물에는 두 가지가 섞여 있다.
+     ① 종 자체를 지정한 것 — 「크낙새」, 「제주의 한란」
+        어느 한 점에 찍을 수가 없어 지도에 안 나오고 목록(종 지정)에만 있다
+     ② 그 종이 사는 자리를 지정한 것 — 「광릉 크낙새 서식지」
+        지도에 점이 있다
+   둘은 따로 지정된 별개의 국가유산인데, 지금까지는 서로 있는 줄도 몰랐다.
+   그래서 양쪽 창에 서로 건너가는 줄을 달기로 했다.
+
+   짝은 손으로 하나씩 맞춰 보고 적었다. 이름이 겹친다고 자동으로 묶으면
+   「강릉 오죽헌 율곡매」가 새 「매」의 서식지가 되어 버린다(율곡매는 매화나무다).
+
+   뺀 것
+     두루미 ↔ 한강 하류 재두루미 도래지 — 두루미와 재두루미는 다른 새다
+     큰고니·혹고니 ↔ 진도 고니류 도래지 — 「고니류」라 셋 다일 듯하지만
+       국가유산청 설명에는 고니(백조) 이야기만 있다. 적혀 있지 않은 것은 넣지 않는다
+     매 ↔ 율곡매·포매리·괭이갈매기·미선나무 — 글자만 같다
+
+   황쏘가리는 국가유산청 설명이 스스로 둘을 잇고 있다.
+     「황쏘가리는 천연기념물 『한강의 황쏘가리』로 지정·보호되고 있으나 …」   */
+const SPECIES_HOME = {
+  "제주의 한란":   ["제주 상효동 한란 자생지"],
+  "크낙새":        ["광릉 크낙새 서식지"],
+  "미호종개":      ["부여·청양 지천 미호종개 서식지"],
+  "어름치":        ["금강의 어름치"],
+  "한강의 황쏘가리":["화천 황쏘가리 서식지"],
+  "재두루미":      ["한강 하류 재두루미 도래지"],
+  "저어새":        ["강화 갯벌 및 저어새 번식지", "영광 칠산도 괭이갈매기·노랑부리백로·저어새 번식지"],
+  "노랑부리백로":  ["옹진 신도 노랑부리백로와 괭이갈매기 번식지", "영광 칠산도 괭이갈매기·노랑부리백로·저어새 번식지"],
+  "흑비둘기":      ["울릉 사동 흑비둘기 서식지", "제주 사수도 바닷새류(흑비둘기, 슴새) 번식지"],
+  "팔색조":        ["거제 학동리 동백나무 숲 및 팔색조 번식지"],
+  "뿔쇠오리":      ["신안 구굴도 바닷새류(뿔쇠오리, 바다제비, 슴새) 번식지"],
+  "고니":          ["진도 고니류 도래지"]
+};
+// 자리 이름 → 종 이름 (지도 창에서 거꾸로 찾아가려고 뒤집어 둔다)
+const HOME_SPECIES = {};
+Object.entries(SPECIES_HOME).forEach(([sp, homes]) => homes.forEach(h => {
+  (HOME_SPECIES[h] = HOME_SPECIES[h] || []).push(sp);
+}));
+
 const CAT_TO_GROUP = {};
 Object.entries(CAT_GROUPS).forEach(([g, cats]) => cats.forEach(c => CAT_TO_GROUP[c] = g));
 function groupFor(cat){ return CAT_TO_GROUP[cat] || "기타"; }
@@ -3208,7 +3267,21 @@ function buildPopup(d, hid, visited, fromList){
     ${img}
     <div class="popup-desc">${escapeHtml(d.a||'')}${hmVagueAddr(d) ? '<div class="popup-vague">'+escapeHtml(hmT('vagueAddr'))+'</div>' : ''}${hmDesc(d) ? (hmVagueAddr(d) ? '<div style="margin-top:9px">'+escapeHtml(hmDesc(d))+'</div>' : '<br><br>'+escapeHtml(hmDesc(d))) : ''}</div>
     ${festBlock}
+    ${hmSpeciesLink(d)}
   </div>`;
+}
+
+/* v142: 지도 창에서 「이 종 자체도 천연기념물입니다 →」 줄.
+   「광릉 크낙새 서식지」를 열면 「크낙새」로 건너갈 수 있게 한다. */
+function hmSpeciesLink(d){
+  const sps = HOME_SPECIES[d.n];
+  if(!sps || !sps.length) return '';
+  return '<div class="popup-sp"><div class="popup-sp-h">' + escapeHtml(hmT('alsoSpecies')) + '</div>'
+    + sps.map(function(sp){
+        return '<div class="popup-sp-i" onclick="window.hmOpenSpecies &amp;&amp; window.hmOpenSpecies(\''
+             + sp.replace(/'/g, "\\'") + '\')">' + escapeHtml(sp) + ' →</div>';
+      }).join('')
+    + '</div>';
 }
 // 원본 사진 주소가 http:// 로 되어 있다(10,280건 전부).
 // https 페이지에서 http 사진을 부르면 브라우저가 https 로 바꿔 다시 잡는다.
@@ -3442,7 +3515,16 @@ function populateFilters(){
           if(spCount > 0){
             const spLabel = document.createElement('label');
             spLabel.style.cssText = 'cursor:pointer;';
-            spLabel.innerHTML = `<input type="checkbox" checked disabled> <span class="i18n-cat" data-cat="종 지정">${catLabel('종 지정')}</span> <span style="color:#999">(${spCount})</span> <span style="color:#999;font-size:10px;margin-left:4px;">▶</span>`;
+            /* v142: 딱 한 가지뿐이면 「종 지정 (1)」이라 적지 말고 그 이름을 바로 보여 준다.
+               식물에는 「제주의 한란」 하나뿐인데, 겹을 한 번 더 들어가야 무엇인지
+               알 수 있었다. 동물은 62가지라 지금처럼 「종 지정 (62)」로 둔다. */
+            const onlySp = (spCount === 1 && typeof SPECIES_DATA !== 'undefined')
+              ? SPECIES_DATA.find(s => s.g === nc) : null;
+            spLabel.innerHTML = `<input type="checkbox" checked disabled> `
+              + (onlySp
+                  ? `<span>${escapeHtml(onlySp.n)}</span> <span style="color:#999">· <span class="i18n-cat" data-cat="종 지정">${catLabel('종 지정')}</span></span>`
+                  : `<span class="i18n-cat" data-cat="종 지정">${catLabel('종 지정')}</span> <span style="color:#999">(${spCount})</span>`)
+              + ` <span style="color:#999;font-size:10px;margin-left:4px;">▶</span>`;
             spLabel.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.showSpeciesList(nc); });
             kidWrap.appendChild(spLabel);
           }
@@ -4456,6 +4538,7 @@ function renderSpecies(){
       <h4>${escapeHtml(d.n)}</h4>
       <div class="meta">${escapeHtml(hmPlace(d))}</div>
       <div class="desc">${escapeHtml(hmUnent(d.e||''))}</div>
+      ${hmHomeLink(d.n)}
     `;
     wrap.appendChild(div);
   });
@@ -4466,6 +4549,60 @@ function renderSpecies(){
     wrap.appendChild(note);
   }
 }
+
+/* v142: 종 창에서 「사는 곳도 천연기념물입니다 → …」 줄. 누르면 지도로 날아간다. */
+function hmHomeLink(spName){
+  const homes = SPECIES_HOME[spName];
+  if(!homes || !homes.length) return '';
+  return '<div class="scard-home"><div class="scard-home-h">' + escapeHtml(hmT('alsoHome')) + '</div>'
+    + homes.map(function(h){
+        return '<div class="scard-home-i" onclick="window.hmGoHome(\''
+             + h.replace(/'/g, "\\'") + '\')">' + escapeHtml(h) + ' →</div>';
+      }).join('')
+    + '</div>';
+}
+
+/* v142: 지도 창 → 종 창. 그 종 하나만 보이게 이름으로 걸러 준다. */
+window.hmOpenSpecies = function(name){
+  const sp = (typeof SPECIES_DATA !== 'undefined') ? SPECIES_DATA.find(s => s.n === name) : null;
+  try{ if(map) map.closePopup(); }catch(e){}
+  document.getElementById('slistSearch').value = name;
+  window.showSpeciesList(sp ? sp.g : '');
+  window.scrollTo(0, 0);
+  const v = document.getElementById('view-species');
+  if(v) v.scrollTop = 0;
+};
+
+/* v142: 종 창 → 지도. 그 자리의 갈래가 꺼져 있으면 켜고, 걸러 낸 뒤 점을 연다.
+   묶음(클러스터)에 접혀 있어 마커를 직접 못 열 수도 있으므로, 그때는
+   같은 자리에 창을 따로 띄운다. 어느 쪽이든 설명이 보이게. */
+window.hmGoHome = function(hname){
+  const m = Object.values(markerByHid).find(x => x._d && x._d.n === hname);
+  if(!m){ return; }
+  const d = m._d;
+  // 그 갈래가 꺼져 있으면 켜 준다. 안 그러면 지도로 가도 점이 없다.
+  const cat = document.querySelector('.catChk[value="' + (d.c||'') + '"]');
+  if(cat && !cat.checked){ cat.checked = true; cat.dispatchEvent(new Event('change', {bubbles:true})); }
+  if(d.nc){
+    const nat = document.querySelector('.natChk[value="' + d.nc + '"]');
+    if(nat && !nat.checked){ nat.checked = true; nat.dispatchEvent(new Event('change', {bubbles:true})); }
+  }
+  document.getElementById('view-species').style.display = 'none';
+  document.getElementById('view-map').style.display = 'flex';
+  setTimeout(function(){
+    try{
+      map.invalidateSize();
+      map.setView([d.la, d.lo], 16, {animate:false});
+    }catch(e){}
+    setTimeout(function(){
+      try{
+        if(m._icon && m.openPopup){ m.openPopup(); }
+        else { L.popup().setLatLng([d.la, d.lo]).setContent(buildPopup(d, computeHeritageId(d), false)).openOn(map); }
+      }catch(e){}
+    }, 350);
+  }, 60);
+};
+
 document.getElementById('slistSearch').addEventListener('input', renderSpecies);
 document.getElementById('slistType').addEventListener('change', renderSpecies);
 
