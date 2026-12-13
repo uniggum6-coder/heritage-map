@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v140 (2026-12-13)">
+  <meta name="hm-build" content="v141 (2026-12-13)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1125,7 +1125,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v140 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v141 (2026-12-13)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1373,6 +1373,7 @@ const I18N = {
     catTitle: '지정종목',
     tabListBtn: '무형유산 목록 보기 →',
     showMapBtn: '지도 보기 →',
+    allInGroup: '전부',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
     sfRegion: '지역을 <b>{v}</b>(으)로 바꿨어요.',
@@ -1483,6 +1484,7 @@ const I18N = {
     catTitle: 'Designation Type',
     tabListBtn: 'View Intangible Heritage List →',
     showMapBtn: 'Show map →',
+    allInGroup: 'All',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
     sfRegion: 'Region set to <b>{v}</b>.',
@@ -1593,6 +1595,7 @@ const I18N = {
     catTitle: '指定类型',
     tabListBtn: '查看非物质遗产列表 →',
     showMapBtn: '查看地图 →',
+    allInGroup: '全部',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
     sfRegion: '地区已改为<b>{v}</b>。',
@@ -1703,6 +1706,7 @@ const I18N = {
     catTitle: '指定種目',
     tabListBtn: '無形遺産リストを見る →',
     showMapBtn: '地図を見る →',
+    allInGroup: 'すべて',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
     sfRegion: '地域を<b>{v}</b>に変更しました。',
@@ -3358,7 +3362,6 @@ function populateFilters(){
     heading.className = 'group-heading';
     heading.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#faf8f4;';
     heading.innerHTML = `
-      <input type="checkbox" class="groupChk" data-group="${groupName}" style="width:16px;height:16px;flex:none;cursor:pointer;">
       <span class="group-swatch" style="background:${GROUP_COLORS[groupName]||'#555'}"></span>
       <span class="group-label" style="flex:1;cursor:pointer;"><span class="i18n-cat" data-cat="${groupName}">${catLabel(groupName)}</span> <span style="color:#999;font-weight:500;">(${groupTotal.toLocaleString()})</span></span>
       <span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>
@@ -3369,6 +3372,26 @@ function populateFilters(){
     const subWrap = document.createElement('div');
     subWrap.className = 'group-sub';
     subWrap.style.cssText = 'display:none;padding:2px 0 6px;';
+
+    /* v141: 묶음 줄(자연유산 따위)에 있던 체크박스를 이리로 옮겨 「전부」 한 줄로 만들었다.
+
+       왜 옮겼나
+         묶음 줄을 체크하면 그 안 779곳이 한꺼번에 다 켜졌다. 「자연유산 → 천연기념물
+         → 동물」처럼 좁혀 들어가며 고르자는 뜻과 어긋난다. 이제 묶음 줄은 눌러도
+         펼쳐지기만 하고, 지도에 무엇을 띄울지는 아래에서 고른다.
+         그래도 「다 보고 싶다」는 사람이 네 번 누르게 할 수는 없으니 이 줄을 남겼다.
+
+       class 를 그대로 groupChk 로 둔 까닭
+         아래 갈래를 켜고 끌 때마다 syncGroupCheckboxState() 가 이 칸을 「다 켜짐 /
+         일부만 켜짐(indeterminate) / 다 꺼짐」으로 맞춰 준다. 그 코드를 그대로 쓰려고
+         이름을 바꾸지 않았다. 자리만 묶음 줄에서 펼친 칸 맨 위로 옮긴 것이다. */
+    const allLabel = document.createElement('label');
+    allLabel.style.cssText = 'padding-left:10px;font-weight:600;';
+    allLabel.innerHTML = `<input type="checkbox" class="groupChk" data-group="${groupName}"> `
+      + `<span data-i18n="allInGroup">${escapeHtml(hmT('allInGroup'))}</span> `
+      + `<span style="color:#999;font-weight:500">(${groupTotal.toLocaleString()})</span>`;
+    subWrap.appendChild(allLabel);
+
     present.forEach(c => {
       const label = document.createElement('label');
       label.style.paddingLeft = '10px';
@@ -3473,14 +3496,12 @@ function populateFilters(){
       subWrap.style.display = open ? 'none' : 'block';
       arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
     };
-    heading.querySelector('.group-label').addEventListener('click', toggleExpand);
-    arrow.addEventListener('click', toggleExpand);
-    /* v140: 묶음을 체크하면 그 아래가 저절로 펼쳐지게 한다.
-       묶음을 켜면 그 안의 갈래가 모두 함께 켜지므로, 이미 켜진 갈래 가운데
-       더 쪼갤 수 있는 것(천연기념물)은 한 겹 더 펼쳐 준다.
-       그래야 「자연유산 → 천연기념물 → 동물·식물」이 한눈에 보인다. */
-    heading.querySelector('.groupChk').__hmOpen = () => {
-      if(subWrap.style.display === 'none') toggleExpand();
+    /* v141: 묶음 줄에는 이제 체크박스가 없다. 어디를 눌러도 펼쳐지기만 한다. */
+    heading.style.cursor = 'pointer';
+    heading.addEventListener('click', toggleExpand);
+    /* v141: 「전부」를 켜면 그 안에서 더 쪼갤 수 있는 것(천연기념물)도 한 겹 펼쳐 준다.
+       다 켜 놓고 거기서 하나씩 끄며 좁히기 좋으라고. */
+    allLabel.querySelector('.groupChk').__hmOpen = () => {
       subWrap.querySelectorAll('.catChk').forEach(c => {
         if(c.checked && typeof c.__hmOpen === 'function') c.__hmOpen();
       });
