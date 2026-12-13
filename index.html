@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v139 (2026-12-13)">
+  <meta name="hm-build" content="v140 (2026-12-13)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -72,6 +72,13 @@
   .brand .brand-sub{font-size:12px;opacity:0.8;margin-left:22px;}
   #tabListBtn{margin-top:14px;width:100%;padding:9px;background:var(--teal);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
   #tabListBtn:hover{background:var(--navy);}
+  /* v140: 「지도 보기 →」. 왼쪽 창 아래에 붙어 따라다니게 해서, 긴 목록을
+     한참 내려가 고르고 있어도 늘 손에 닿게 한다. 컴퓨터에서는 안 쓴다. */
+  #hmShowMapBtn{position:sticky;bottom:0;margin-top:12px;width:100%;padding:12px;
+    background:var(--teal);color:#fff;border:none;border-radius:10px;cursor:pointer;
+    font-size:14px;font-weight:700;box-shadow:0 -6px 12px rgba(250,248,244,.95);}
+  #hmShowMapBtn:hover{background:var(--navy);}
+  @media (min-width:900px){ #hmShowMapBtn{display:none !important;} }
   #tabMapBtn{margin:20px 28px 4px;padding:8px 16px;background:var(--navy);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;}
   #tabMapBtn:hover{background:var(--teal);}
   main{display:flex;flex:1;min-height:0;}
@@ -839,6 +846,9 @@
       <h3 data-i18n="catTitle">지정종목</h3>
       <div class="cat-list" id="catList"></div>
 
+      <!-- v140: 고른 뒤 지도로 건너가는 단추. 폰에서 무엇이든 골라야 나타난다. -->
+      <button id="hmShowMapBtn" style="display:none" data-i18n="showMapBtn">지도 보기 →</button>
+
       <button id="tabListBtn" data-i18n="tabListBtn">무형유산 목록 보기 →</button>
       <div id="count">표시 중</div>
       <div id="searchFix" style="display:none"></div>
@@ -1115,7 +1125,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v139 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v140 (2026-12-13)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1362,6 +1372,7 @@ const I18N = {
     allDistricts: '전체 시/군/구',
     catTitle: '지정종목',
     tabListBtn: '무형유산 목록 보기 →',
+    showMapBtn: '지도 보기 →',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
     sfRegion: '지역을 <b>{v}</b>(으)로 바꿨어요.',
@@ -1471,6 +1482,7 @@ const I18N = {
     allDistricts: 'All Districts',
     catTitle: 'Designation Type',
     tabListBtn: 'View Intangible Heritage List →',
+    showMapBtn: 'Show map →',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
     sfRegion: 'Region set to <b>{v}</b>.',
@@ -1580,6 +1592,7 @@ const I18N = {
     allDistricts: '全部市/郡/区',
     catTitle: '指定类型',
     tabListBtn: '查看非物质遗产列表 →',
+    showMapBtn: '查看地图 →',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
     sfRegion: '地区已改为<b>{v}</b>。',
@@ -1689,6 +1702,7 @@ const I18N = {
     allDistricts: '全市/郡/区',
     catTitle: '指定種目',
     tabListBtn: '無形遺産リストを見る →',
+    showMapBtn: '地図を見る →',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
     sfRegion: '地域を<b>{v}</b>に変更しました。',
@@ -1945,6 +1959,8 @@ window.hmLoginLabel = hmLoginLabel;
 window.addEventListener('resize', function(){
   const b = document.getElementById('loginBtn');
   if(b) b.textContent = hmLoginLabel();
+  // v140: 폰↔컴퓨터 너비를 오갈 때 「지도 보기 →」 단추를 다시 맞춘다
+  if(typeof hmSyncShowMapBtn === 'function') hmSyncShowMapBtn();
 });
 
 const HM_LANGS = ['ko', 'en', 'cn', 'jp'];
@@ -2111,6 +2127,27 @@ const GROUP_COLORS = {
   "시도지정 문화유산": "#2980b9",
   "무형유산": "#7d4fa8"
 };
+/* v140: 체크하면 그 아래 갈래가 저절로 펼쳐지게 하는 데 쓰는 것들.
+
+   왜 필요한가
+     층층 구조(자연유산 → 천연기념물 → 동물·식물)는 전부터 있었지만 줄 끝 ▶ 를
+     눌러야만 열렸다. 폰에서는 체크하면 0.7초 뒤에 왼쪽 창이 접혀 버려서,
+     아래에 무엇이 더 있는지 볼 틈이 없었다. 그래서 체크로도 열리게 했다.
+
+   HM_FAKE_EV
+     펼치는 함수들이 e.preventDefault()/e.stopPropagation() 을 부르도록 쓰여 있다.
+     코드에서 부를 때는 진짜 이벤트가 없으므로 흉내만 내는 빈 것을 넘긴다.
+
+   __hmNoCollapseOnce
+     방금 뭔가 펼쳤으면 창을 접지 않는다. 아직 고를 것이 남았는데 창이
+     들어가 버리면 안 되기 때문이다. 한 번 쓰고 바로 끈다. */
+const HM_FAKE_EV = { preventDefault(){}, stopPropagation(){} };
+function hmOpenSubOf(chk){
+  if(chk && chk.checked && typeof chk.__hmOpen === 'function'){
+    chk.__hmOpen();
+    window.__hmNoCollapseOnce = true;
+  }
+}
 const CAT_TO_GROUP = {};
 Object.entries(CAT_GROUPS).forEach(([g, cats]) => cats.forEach(c => CAT_TO_GROUP[c] = g));
 function groupFor(cat){ return CAT_TO_GROUP[cat] || "기타"; }
@@ -3396,6 +3433,10 @@ function populateFilters(){
             subArrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
           };
           subArrow.addEventListener('click', toggleKid);
+          /* v140: 「동물」·「식물」을 체크하면 그 아래(서식지·종 지정)가 펼쳐지게 한다. */
+          header.querySelector('.natParentChk').__hmOpen = () => {
+            if(kidWrap.style.display === 'none') toggleKid(HM_FAKE_EV);
+          };
         });
 
         ['천연보호구역'].forEach(nc => {
@@ -3416,6 +3457,12 @@ function populateFilters(){
           natArrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
         };
         natArrow.addEventListener('click', toggleNat);
+        /* v140: 「천연기념물」을 체크하면 그 아래(동물·식물·지질·지형·천연보호구역)가
+           저절로 펼쳐지게 한다. 여기서 더 깊은 칸(서식지·종 지정)까지 열지는 않는다.
+           한 번에 다 펼치면 창이 너무 길어져 무엇을 고르는지 알기 어렵다. */
+        label.querySelector('.catChk').__hmOpen = () => {
+          if(natWrap.style.display === 'none') toggleNat(HM_FAKE_EV);
+        };
       }
     });
     catList.appendChild(subWrap);
@@ -3428,6 +3475,16 @@ function populateFilters(){
     };
     heading.querySelector('.group-label').addEventListener('click', toggleExpand);
     arrow.addEventListener('click', toggleExpand);
+    /* v140: 묶음을 체크하면 그 아래가 저절로 펼쳐지게 한다.
+       묶음을 켜면 그 안의 갈래가 모두 함께 켜지므로, 이미 켜진 갈래 가운데
+       더 쪼갤 수 있는 것(천연기념물)은 한 겹 더 펼쳐 준다.
+       그래야 「자연유산 → 천연기념물 → 동물·식물」이 한눈에 보인다. */
+    heading.querySelector('.groupChk').__hmOpen = () => {
+      if(subWrap.style.display === 'none') toggleExpand();
+      subWrap.querySelectorAll('.catChk').forEach(c => {
+        if(c.checked && typeof c.__hmOpen === 'function') c.__hmOpen();
+      });
+    };
   });
 
   /* 「축제가 있는 곳만」 — 지정종목 세 줄 아래에 같은 모양으로 한 줄 더 둔다.
@@ -3448,7 +3505,7 @@ function populateFilters(){
       /* 「축제가 있는 곳」을 켤 때는 창을 접지 않는다. 바로 아래 달 칸을 골라야 하기 때문이다.
          창은 달을 고르거나 「모두 보기」를 눌렀을 때 접힌다. */
       fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); });
-      fchk.addEventListener('change', () => { applyFilters(); });
+      fchk.addEventListener('change', () => { applyFilters(); hmSyncShowMapBtn(); });
 
       /* 달 고르기 — 「이번 달에 뭐 하나」를 보고 갈 데를 정하라고 둔다.
          달을 누르면 「축제가 있는 곳」도 같이 켜진다. 두 번 누르게 하지 않으려고. */
@@ -3517,7 +3574,9 @@ function populateFilters(){
       document.querySelectorAll('.natParentChk').forEach(n => { n.checked = chk.checked; });
     }
     syncGroupCheckboxState(chk.dataset.group);
+    hmOpenSubOf(chk);
     applyFilters();
+    hmSyncShowMapBtn();
     hmCollapseAfterPick();
   }));
   // 동물/식물 상위 체크박스: 자기 하위 항목(서식지·자생지)을 함께 켜고 끈다.
@@ -3530,7 +3589,9 @@ function populateFilters(){
       natChk.checked = anyChecked;
       syncGroupCheckboxState(natChk.dataset.group);
     }
+    hmOpenSubOf(pchk);
     applyFilters();
+    hmSyncShowMapBtn();
     hmCollapseAfterPick();
   }));
   // 하위 항목이 바뀌면 상위(동물/식물) 체크박스 상태도 맞춰준다.
@@ -3552,6 +3613,7 @@ function populateFilters(){
       syncGroupCheckboxState(natChk.dataset.group);
     }
     applyFilters();
+    hmSyncShowMapBtn();
     hmCollapseAfterPick();
   }));
   document.querySelectorAll('.groupChk').forEach(gchk => gchk.addEventListener('change', () => {
@@ -3565,10 +3627,26 @@ function populateFilters(){
       document.querySelectorAll('.natParentChk').forEach(n => { n.checked = gchk.checked; });
     }
     gchk.indeterminate = false;
+    hmOpenSubOf(gchk);
     applyFilters();
+    hmSyncShowMapBtn();
     hmCollapseAfterPick();
   }));
+  hmSyncShowMapBtn();
 }
+
+/* v140: 「지도 보기 →」 단추.
+   체크하면 창이 안 접히게 바꿨으니, 「나는 이대로면 됐다」 할 때 지도로 갈
+   길이 있어야 한다. 왼쪽 창 맨 아래에 붙어 따라다니다가(sticky),
+   무엇이든 하나 골라야 나타난다. 컴퓨터(900px 이상)에서는 창이 지도를
+   가리지 않으므로 아예 안 보인다. */
+function hmSyncShowMapBtn(){
+  const btn = document.getElementById('hmShowMapBtn');
+  if(!btn) return;
+  const anyPicked = !!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked');
+  btn.style.display = (window.innerWidth < 900 && anyPicked) ? 'block' : 'none';
+}
+window.hmSyncShowMapBtn = hmSyncShowMapBtn;
 
 function populateSubRegions(region){
   const subSel = document.getElementById('subRegionSelect');
@@ -3875,6 +3953,14 @@ window.hmResizeKeepingView = hmResizeKeepingView;
 let hmPickTimer = null;
 function hmCollapseAfterPick(){
   if(window.innerWidth >= 900) return;
+  /* v140: 방금 아래 갈래를 펼쳤으면 접지 않는다. 아직 고를 것이 남았는데
+     창이 들어가 버리면 무엇이 더 있는지 볼 수가 없다.
+     다 고르고 나면 「지도 보기 →」 단추로 손수 닫으면 된다. */
+  if(window.__hmNoCollapseOnce){
+    window.__hmNoCollapseOnce = false;
+    if(hmPickTimer) clearTimeout(hmPickTimer);
+    return;
+  }
   if(hmPickTimer) clearTimeout(hmPickTimer);
   hmPickTimer = setTimeout(function(){
     // \ubaa8\ub450 \uaebc \ub193\uc740 \uc0c1\ud0dc\ub77c\uba74 \uc9c0\ub3c4\uc5d0 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc73c\ubbc0\ub85c \uc811\uc9c0 \uc54a\ub294\ub2e4.
@@ -4305,6 +4391,11 @@ document.getElementById('tabMapBtn').addEventListener('click', () => {
   document.getElementById('view-map').style.display='flex';
   document.getElementById('view-list').style.display='none';
   setTimeout(()=>map.invalidateSize(), 50);
+});
+/* v140: 「지도 보기 →」 — 다 골랐으니 창을 접고 지도를 보여 준다.
+   hmResizeKeepingView 로 접어야 지도가 제자리에 머문다. */
+document.getElementById('hmShowMapBtn').addEventListener('click', () => {
+  hmResizeKeepingView(hmCollapseAside);
 });
 document.getElementById('tabListBtn').addEventListener('click', () => {
   document.getElementById('view-map').style.display='none';
