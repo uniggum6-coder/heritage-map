@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v135 (2026-12-13)">
+  <meta name="hm-build" content="v136 (2026-12-13)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -241,6 +241,16 @@
   .festpop-find{display:inline-block;padding:7px 12px;border-radius:7px;background:#eef3f2;
                 color:#1f6f6b !important;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #cfe0dd;}
   .festpop-tel{display:inline-block;margin-top:7px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
+  /* 여럿을 묶은 딱지 — 하나짜리와 구별되게 조금 짙게 하고 테두리를 준다 */
+  .fest-badge-many{background:#e0b887;color:#5e3a12;border:1px solid #fff;
+                   box-shadow:0 1px 4px rgba(0,0,0,.35);}
+  .fest-badge-icon:hover .fest-badge-many{background:#d4a870;}
+  .festgrp-h{font-size:12px;color:#8a6a4a;margin:2px 0 8px;}
+  .festgrp-i{padding:7px 0;border-top:1px solid #ece9e2;cursor:pointer;}
+  .festgrp-i:first-of-type{border-top:0;}
+  .festgrp-i:hover b{color:#1f6f6b;}
+  .festgrp-i b{display:block;font-size:13.5px;color:#1d2a2a;line-height:1.35;}
+  .festgrp-f{display:block;font-size:11.5px;color:#8a6a4a;margin-top:2px;line-height:1.4;}
   .festpop-other{margin-top:10px;font-size:11.5px;color:#9a8f80;}
   .popup-fest-other{margin-top:6px;font-size:11.5px;color:#9a8f80;}
   .festpop-at{margin-top:12px;padding-top:9px;border-top:1px solid #ece9e2;font-size:12px;color:#6f6f69;}
@@ -1078,7 +1088,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v135 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v136 (2026-12-13)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1383,6 +1393,7 @@ const I18N = {
     festWhen: '해마다 {m}월쯤',
     festWhenMany: '해마다 여러 달에 걸쳐',
     festOtherTimes: '이 자리에는 다른 때 열리는 축제도 {n}가지 있습니다',
+    festGroupHint: '이 둘레에 축제가 여럿 있어요. 눌러서 보세요.',
     festCat: '축제가 있는 곳',
     festSite: '축제 누리집 열기',
     festTel: '전화로 물어보기',
@@ -1491,6 +1502,7 @@ const I18N = {
     festWhen: 'every year around {m}',
     festWhenMany: 'every year over several months',
     festOtherTimes: '{n} more festival(s) are held here at other times',
+    festGroupHint: 'Several festivals are held around here. Tap one to see it.',
     festCat: 'Places with a festival',
     festSite: 'Open the festival website',
     festTel: 'Call to ask',
@@ -1599,6 +1611,7 @@ const I18N = {
     festWhen: '每年{m}月前后',
     festWhenMany: '每年跨越数月',
     festOtherTimes: '此处还有{n}个在其他时期举办的节庆',
+    festGroupHint: '附近有多个节庆，点击查看。',
     festCat: '有节庆的地方',
     festSite: '打开节庆官网',
     festTel: '电话咨询',
@@ -1707,6 +1720,7 @@ const I18N = {
     festWhen: '毎年{m}月ごろ',
     festWhenMany: '毎年数か月にわたって',
     festOtherTimes: 'この場所では他の時期にも{n}件の祭りが開かれます',
+    festGroupHint: 'この辺りに祭りが複数あります。タップしてご覧ください。',
     festCat: '祭りがある場所',
     festSite: '祭りの公式サイトを開く',
     festTel: '電話で問い合わせ',
@@ -2428,6 +2442,54 @@ window.hmOpenHeritage = function(hid){
   try{ map.closePopup(); }catch(e){}
   if(m.openPopup) m.openPopup();
 };
+/* 겹친 딱지를 하나로 묶어 「축제 N」으로 보여 준다.
+   왜 — 서울 도심을 11단계로 보면 딱지 71개가 342쌍으로 겹쳐 글자가 하나도 안 읽혔다.
+   당겨 보면(15단계) 거의 안 겹치므로, 당긴 자리에서는 그대로 하나씩 보여 준다.
+   묶음 딱지를 누르면 그 안에 든 곳들이 목록으로 뜨고, 하나를 누르면 그 축제 창이 열린다. */
+function hmFestBoxOf(pt, w){
+  // 딱지는 점에서 오른쪽 HM_FEST_DX 만큼, 세로로는 가운데(높이 18)
+  return { l: pt.x + HM_FEST_DX, r: pt.x + HM_FEST_DX + w, t: pt.y - 9, b: pt.y + 9 };
+}
+function hmBoxHit(a, b){
+  const pad = 3;   // 딱지끼리 살짝 떨어져 있어도 붙어 보이므로 조금 넉넉히 본다
+  return a.l < b.r + pad && b.l < a.r + pad && a.t < b.b + pad && b.t < a.b + pad;
+}
+function makeFestGroupIcon(n){
+  const t = hmT('festBadge') + ' ' + n;
+  return L.divIcon({
+    html: '<span class="fest-badge fest-badge-many">' + escapeHtml(t) + '</span>',
+    className: 'fest-badge-icon', iconSize:[140,18],
+    iconAnchor:[-HM_FEST_DX, 9], popupAnchor:[Math.round(HM_FEST_DX + hmFestBadgeW(t)/2), -16]
+  });
+}
+/* 묶음 딱지 창에서 한 곳을 누르면 그 자리의 축제 창을 연다 */
+window.__hmFestSpots = {};
+window.hmOpenFestSpot = function(key){
+  const sp = window.__hmFestSpots[key];
+  if(!sp) return;
+  try{ map.closePopup(); }catch(e){}
+  const fh = Math.min(320, Math.max(200, (map.getSize().y - 70)));
+  L.popup({maxWidth:280, maxHeight:fh, className:'festpop-popup'})
+    .setLatLng([sp.la, sp.lo])
+    .setContent(buildFestPopup(sp.d, sp.hid))
+    .openOn(map);
+};
+function buildFestGroupPopup(members){
+  const rows = members.map(function(sp){
+    const fests = hmFest(sp.d) || [];
+    const names = fests.map(function(f){ return escapeHtml(f.n); }).join(', ');
+    const when = fests.length ? hmFestWhen(fests[0].m || []) : '';
+    return '<div class="festgrp-i" onclick="window.hmOpenFestSpot(\'' + sp.key.replace(/'/g, "\\'") + '\')">'
+         + '<b>' + escapeHtml(hmName(sp.d)) + '</b>'
+         + '<span class="festgrp-f">' + names + (when ? ' · ' + escapeHtml(when) : '') + '</span>'
+         + '</div>';
+  }).join('');
+  return '<div class="festpop-wrap">'
+       + '<span class="popup-cat" style="background:#f0d5b4;color:#8a5520">' + escapeHtml(hmT('festBadge')) + ' ' + members.length + '</span>'
+       + '<div class="festgrp-h">' + escapeHtml(hmT('festGroupHint')) + '</div>'
+       + rows + '</div>';
+}
+
 function refreshFestMarks(){
   if(!festLayer || !festSpotLayer) return;
   // 축제 창이 열려 있으면 건드리지 않는다. 지우면 보던 창이 닫혀 버린다.
@@ -2446,19 +2508,45 @@ function refreshFestMarks(){
   festSpotLayer.eachLayer(function(m){
     if(!m._d) return;
     const key = m._d.la.toFixed(6) + ',' + m._d.lo.toFixed(6);
-    if(!bySpot[key]) bySpot[key] = { la: m._d.la, lo: m._d.lo, d: m._d, hid: m._hid };
+    if(!bySpot[key]) bySpot[key] = { key: key, la: m._d.la, lo: m._d.lo, d: m._d, hid: m._hid };
   });
-  for(const key in bySpot){
-    const sp = bySpot[key];
-    const bm = L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:true, zIndexOffset:350});
-    // 크기는 유산 창과 같게(너비 280 · 높이 320). 창을 열 때 popupopen 에서
-    // 지도 칸 높이에 맞춰 한 번 더 손본다(짧은 화면에서 삐져나가지 않게).
-    bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:280, maxHeight:320, className:'festpop-popup'});
-    // 말풍선도 딱지 위를 가리키게 (창과 같은 만큼 오른쪽으로 비킨다)
-    const tw = hmFestBadgeW(hmT('festBadge'));
-    bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[Math.round(HM_FEST_DX + tw/2), -8], opacity:0.92, className:'marker-tip'});
-    festLayer.addLayer(bm);
-  }
+  window.__hmFestSpots = bySpot;
+
+  // 지금 배율에서 딱지 네모가 서로 겹치는지 보고 묶는다
+  const w = hmFestBadgeW(hmT('festBadge'));
+  const groups = [];
+  const list = Object.keys(bySpot).map(function(k){ return bySpot[k]; });
+  // 위에서 아래로, 왼쪽에서 오른쪽으로 훑어야 묶음이 들쭉날쭉하지 않다
+  list.forEach(function(sp){ sp._pt = map.latLngToContainerPoint(L.latLng(sp.la, sp.lo)); });
+  list.sort(function(a,b){ return (a._pt.y - b._pt.y) || (a._pt.x - b._pt.x); });
+  list.forEach(function(sp){
+    const box = hmFestBoxOf(sp._pt, w);
+    let put = null;
+    for(let i = 0; i < groups.length; i++){
+      if(hmBoxHit(box, groups[i].box)){ put = groups[i]; break; }
+    }
+    if(put){ put.members.push(sp); }
+    else { groups.push({ box: box, head: sp, members: [sp] }); }
+  });
+
+  const fh = Math.min(320, Math.max(200, (map.getSize().y - 70)));
+  groups.forEach(function(g){
+    const sp = g.head;
+    if(g.members.length === 1){
+      const bm = L.marker([sp.la, sp.lo], {icon: makeFestBadgeIcon(), interactive:true, zIndexOffset:350});
+      // 크기는 유산 창과 같게(너비 280 · 높이 320). 창을 열 때 popupopen 에서
+      // 지도 칸 높이에 맞춰 한 번 더 손본다(짧은 화면에서 삐져나가지 않게).
+      bm.bindPopup(buildFestPopup(sp.d, sp.hid), {maxWidth:280, maxHeight:320, className:'festpop-popup'});
+      // 말풍선도 딱지 위를 가리키게 (창과 같은 만큼 오른쪽으로 비킨다)
+      bm.bindTooltip(hmT('festBadge'), {direction:'top', offset:[Math.round(HM_FEST_DX + w/2), -8], opacity:0.92, className:'marker-tip'});
+      festLayer.addLayer(bm);
+    }else{
+      const bm = L.marker([sp.la, sp.lo], {icon: makeFestGroupIcon(g.members.length), interactive:true, zIndexOffset:360});
+      bm.bindPopup(buildFestGroupPopup(g.members), {maxWidth:280, maxHeight:fh, className:'festpop-popup'});
+      bm.bindTooltip(hmT('festBadge') + ' ' + g.members.length, {direction:'top', offset:[Math.round(HM_FEST_DX + w/2), -8], opacity:0.92, className:'marker-tip'});
+      festLayer.addLayer(bm);
+    }
+  });
 }
 window.refreshFestMarks = refreshFestMarks;
 function clearVisitedMarks(){
