@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v147 (2026-12-14)">
+  <meta name="hm-build" content="v148 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1134,7 +1134,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v147 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v148 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1383,6 +1383,7 @@ const I18N = {
     tabListBtn: '무형유산 목록 보기 →',
     showMapBtn: '지도 보기 →',
     allInGroup: '전부',
+    natPickHint: '아래에서 동물·식물·지질·지형·천연보호구역을 골라 주세요.',
     alsoSpecies: '이 종(種) 자체도 천연기념물이에요',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
@@ -1496,6 +1497,7 @@ const I18N = {
     tabListBtn: 'View Intangible Heritage List →',
     showMapBtn: 'Show map →',
     allInGroup: 'All',
+    natPickHint: 'Pick animals, plants, geology or reserves below.',
     alsoSpecies: 'The species itself is also a Natural Monument',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
@@ -1609,6 +1611,7 @@ const I18N = {
     tabListBtn: '查看非物质遗产列表 →',
     showMapBtn: '查看地图 →',
     allInGroup: '全部',
+    natPickHint: '请在下方选择动物、植物、地质地形或天然保护区。',
     alsoSpecies: '该物种本身也是天然纪念物',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
@@ -1722,6 +1725,7 @@ const I18N = {
     tabListBtn: '無形遺産リストを見る →',
     showMapBtn: '地図を見る →',
     allInGroup: 'すべて',
+    natPickHint: '下から動物・植物・地質地形・天然保護区域を選んでください。',
     alsoSpecies: 'この種そのものも天然記念物です',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
@@ -3415,6 +3419,14 @@ function updateCount(n){
   // 축제를 켜 놓고 아직 달도 「모두 보기」도 안 고른 상태면 그렇게 알려 준다.
   if(window.hmFestWaiting){ el.textContent = hmT('festPickHint'); window.hmNothingPicked = true; return; }
   if(!anyChecked){ el.textContent = hmT('pickHint'); window.hmNothingPicked = true; return; }
+  /* v148: 천연기념물만 켜고 아직 동물·식물을 안 고른 상태.
+     그대로 두면 「0건 표시 중」이라 고장 난 줄 안다. 무엇을 하면 되는지 알려 준다. */
+  if(n === 0
+     && document.querySelector('.catChk[value="천연기념물"]:checked')
+     && !document.querySelector('.natChk:checked')
+     && !(sb && sb.value.trim())){
+    el.textContent = hmT('natPickHint'); window.hmNothingPicked = false; return;
+  }
   window.hmNothingPicked = false;
   el.textContent = n.toLocaleString() + hmT('countSuffix');
 }
@@ -3481,25 +3493,14 @@ function populateFilters(){
         const natWrap = document.createElement('div');
         natWrap.style.cssText = 'display:none;padding:2px 0 4px 26px;';
 
-        /* v147: 「천연기념물」 줄에서 체크박스를 빼고, 펼친 칸 맨 위 「전부」 줄로 옮긴다.
+        /* v148: 「천연기념물」 줄에 체크박스를 그대로 둔다. 다른 줄과 모양이 맞아야 한다.
 
-           왜
-             천연기념물을 누르면 동물·식물·지질·지형·천연보호구역이 한꺼번에 켜져
-             431곳이 쏟아졌다. 묶음 줄(자연유산)에서 고친 것과 같은 일이다.
-             이제 천연기념물 줄은 눌러도 펼쳐지기만 하고, 무엇을 볼지는 아래에서 고른다.
-
-           체크박스는 없애지 않고 자리만 옮겼다
-             applyFilters 는 「천연기념물 catChk 가 켜져 있고 그 세부 natChk 도 켜져
-             있을 때」만 점을 그린다. 그 칸을 없애면 아무것도 안 보인다. 그래서
-             class 와 value 를 그대로 둔 채 「전부 (431)」 줄로 옮겼다.
-             아래 동물·식물을 켜면 이 칸은 저절로 함께 켜진다(natChk 쪽 코드가 한다). */
-        const natAllLabel = document.createElement('label');
-        natAllLabel.style.cssText = 'font-weight:600;';
-        natAllLabel.appendChild(label.querySelector('.catChk'));                     // 칸을 통째로 옮긴다
-        natAllLabel.insertAdjacentHTML('beforeend',
-          ' <span data-i18n="allInGroup">' + escapeHtml(hmT('allInGroup')) + '</span>'
-          + ' <span style="color:#999;font-weight:500">(' + uniqCount(d=>d.c===c) + ')</span>');
-        natWrap.appendChild(natAllLabel);
+           누르면 — 체크는 되고, 아래(동물·식물·지질·지형·천연보호구역)가 펼쳐진다.
+           지도에 점은 — 아래에서 무엇을 볼지 고른 뒤에 찍힌다.
+             applyFilters 는 「천연기념물 칸이 켜져 있고 + 그 세부 칸도 켜져 있을 때」만
+             점을 그린다. 그래서 천연기념물만 켠 상태는 0건이고, 바로 아래 펼쳐진
+             목록에서 고르면 그때 뜬다.
+           끄면 — 아래 세부도 함께 꺼진다. 안 그러면 꺼 놓은 채 세부만 남아 헷갈린다. */
 
         // 창에는 한 줄씩만 둔다. 무엇이 들어있는지는 줄 이름으로 알려준다.
         // 어느 것이 노거수인지 화석인지는 지도에서 점을 눌러야 보인다.
@@ -3582,9 +3583,14 @@ function populateFilters(){
           natArrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
         };
         natArrow.addEventListener('click', toggleNat);
-        label.addEventListener('click', toggleNat);   // v147: 줄 아무 데나 눌러도 펼쳐진다
-        /* 「전부」를 켜면 그 아래도 한 겹 펼쳐 준다. 다 켜 놓고 하나씩 끄며 좁히기 좋으라고. */
-        natAllLabel.querySelector('.catChk').__hmOpen = () => {
+        /* 줄 아무 데나 눌러도 펼쳐진다. 다만 체크박스를 누른 것은 그대로 두어야
+           체크가 되고, 그때는 __hmOpen 이 알아서 펼친다. */
+        label.addEventListener('click', function(e){
+          if(e.target && e.target.classList && e.target.classList.contains('catChk')) return;
+          toggleNat(e);
+        });
+        /* 체크하면 아래가 펼쳐진다. 더 깊은 칸(서식지·종 지정)까지 열지는 않는다. */
+        label.querySelector('.catChk').__hmOpen = () => {
           if(natWrap.style.display === 'none') toggleNat(HM_FAKE_EV);
         };
       }
@@ -3691,9 +3697,12 @@ function populateFilters(){
     // "천연기념물" 체크박스를 직접 켜거나 끄면, 그 안의 동물/식물/지질·지형/천연보호구역
     // 하위 체크박스도 같은 상태로 맞춰줌 (하위만 체크된 채 상위가 꺼져 있어서 아무것도
     // 안 보이는 혼란을 막기 위함)
-    if(chk.value === '천연기념물'){
-      document.querySelectorAll('.natChk').forEach(n => { n.checked = chk.checked; });
-      document.querySelectorAll('.natParentChk').forEach(n => { n.checked = chk.checked; });
+    /* v148: 켤 때는 세부를 건드리지 않는다. 무엇을 볼지는 아래에서 고르게 둔다.
+       끌 때만 세부도 함께 끈다. 안 그러면 상위가 꺼진 채 세부만 켜져 있어,
+       체크는 되어 있는데 지도에는 아무것도 없는 꼴이 된다. */
+    if(chk.value === '천연기념물' && !chk.checked){
+      document.querySelectorAll('.natChk').forEach(n => { n.checked = false; });
+      document.querySelectorAll('.natParentChk').forEach(n => { n.checked = false; });
     }
     syncGroupCheckboxState(chk.dataset.group);
     hmOpenSubOf(chk);
