@@ -103,7 +103,6 @@
   .whs-note{font-size:11.5px;color:#7f7450;background:#fdfaf0;border-radius:8px;padding:7px 9px;margin:7px 0;line-height:1.55;}
   .whs-src{font-size:10.5px;color:#b0b0b0;margin:14px 2px 2px;line-height:1.6;}
   .whs-back{font-size:12.5px;color:var(--teal,#1f6f6b);font-weight:600;cursor:pointer;padding:4px 2px 8px;}
-  .whs-tip{font-size:12px;color:#9a9a9a;line-height:1.6;margin:10px 2px;}
   .whs-desc{font-size:12.5px;color:#3b4a52;line-height:1.75;margin:4px 2px 10px;}
   /* v149: 무형유산 묶음 안 「목록으로 보기」 줄 */
   .intan-list-row{padding:7px 10px;margin-top:4px;font-size:13px;color:#1f6f6b;font-weight:600;
@@ -315,11 +314,11 @@
   .festpop-link{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:7px;
                 background:#f0d5b4;color:#7a4a18 !important;text-decoration:none;font-size:12px;font-weight:700;
                 border:1px solid #e2c3a0;}
-  .festpop-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .festpop-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;}
   .festpop-btns .festpop-link{margin-top:0;}
   .festpop-find{display:inline-block;padding:7px 12px;border-radius:7px;background:#eef3f2;
                 color:#1f6f6b !important;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #cfe0dd;}
-  .festpop-tel{display:inline-block;margin-top:7px;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;}
+  .festpop-tel{display:inline-block;font-size:12.5px;color:#1f6f6b;font-weight:600;text-decoration:none;align-self:center;}
   /* 여럿을 묶은 딱지 — 하나짜리와 구별되게 조금 짙게 하고 테두리를 준다 */
   .fest-badge-many{background:#e0b887;color:#5e3a12;border:1px solid #fff;
                    box-shadow:0 1px 4px rgba(0,0,0,.35);}
@@ -1492,7 +1491,6 @@ const I18N = {
     whsHint: '보고 싶은 세계유산을 고르세요',
     whsCount: '세계유산 {n}건',
     whsBack: '← 세계유산 고르기로',
-    whsTip: '문화유산이나 자연유산을 고르면 지도에 점이 찍혀요. 점을 눌러 창 안의 🏛 띠를 누르면 그 세계유산 이야기가 여기 열립니다.',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
@@ -1636,7 +1634,6 @@ const I18N = {
     whsHint: 'Choose a World Heritage property',
     whsCount: '{n} properties',
     whsBack: '← Back to World Heritage',
-    whsTip: 'Tick Cultural or Natural to put dots on the map. Tap a dot, then the 🏛 strip inside, to open that property here.',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
@@ -1780,7 +1777,6 @@ const I18N = {
     whsHint: '请选择要查看的世界遗产',
     whsCount: '世界遗产 {n}项',
     whsBack: '← 返回世界遗产',
-    whsTip: '勾选文化遗产或自然遗产，地图上便会出现标点。点击标点后再点窗口内的 🏛 条，该世界遗产的介绍就会显示在这里。',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
@@ -1924,7 +1920,6 @@ const I18N = {
     whsHint: '見たい世界遺産を選んでください',
     whsCount: '世界遺産 {n}件',
     whsBack: '← 世界遺産にもどる',
-    whsTip: '文化遺産か自然遺産を選ぶと地図に点が出ます。点を押し、窓の中の 🏛 の帯を押すと、その世界遺産がここに開きます。',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
@@ -2749,11 +2744,10 @@ function buildFestPopup(d, hid){
       ${when ? '<div class="festpop-when">'+escapeHtml(when)+(dates ? ' · '+escapeHtml(dates) : '')+'</div>'
              : (dates ? '<div class="festpop-when">'+escapeHtml(dates)+'</div>' : '')}
       ${f.a ? '<div class="festpop-addr">'+escapeHtml(hmUnent(f.a))+'</div>' : ''}
+      <div class="festpop-btns">${btns.join('')}${tel}</div>
       ${go}
       ${pic}
       ${f.d ? '<div class="festpop-desc">'+escapeHtml(hmUnent(f.d))+'</div>' : ''}
-      <div class="festpop-btns">${btns.join('')}</div>
-      ${tel}
     </div>`;
   }).join('');
   return `<div class="festpop-wrap">
