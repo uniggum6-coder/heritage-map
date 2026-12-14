@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v156 (2026-12-14)">
+  <meta name="hm-build" content="v157 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -70,6 +70,38 @@
   /* .brand .src-note 는 2026-12-07에 도움말 안으로 옮겨 머리에서 쓰지 않는다 */
   .brand .logo-mark{height:26px;width:auto;flex:none;}
   .brand .brand-sub{font-size:12px;opacity:0.8;margin-left:22px;}
+  /* ── v157 엑셀 시트처럼 두 지도 오가기 ──────────────────────────
+     켜진 쪽만 또렷하고 꺼진 쪽은 흐리다. 지금 어느 지도를 보고 있는지
+     글자 모양만으로 알 수 있어야 해서 밑줄까지 긋는다. */
+  .brand .brand-title{flex-wrap:wrap;gap:0;}
+  .hm-sheet{cursor:pointer;opacity:.45;font-weight:600;transition:opacity .15s;padding-bottom:2px;}
+  .hm-sheet:hover{opacity:.85;}
+  .hm-sheet-on{opacity:1;font-weight:700;box-shadow:inset 0 -2px 0 0 currentColor;}
+  .hm-sheet-sep{opacity:.35;font-weight:400;margin:0 9px;}
+  /* 유산 창 맨 위에 붙는 띠 */
+  .whs-badge{background:#f3f0fa;border:1px solid #d9d2ee;border-radius:9px;padding:7px 10px;margin:8px 0 2px;
+             font-size:12.5px;color:#473c78;font-weight:600;cursor:pointer;line-height:1.45;}
+  .whs-badge:hover{background:#eae4f7;}
+  .whs-badge-t{font-weight:700;}
+  /* 세계유산지도의 왼쪽 칸 */
+  .whs-topchk{display:flex;flex-direction:column;gap:4px;margin:2px 0 10px;font-size:13px;}
+  .whs-topchk label{display:flex;align-items:center;gap:7px;cursor:pointer;}
+  .whs-card{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin:7px 0;cursor:pointer;background:#fff;}
+  .whs-card.on{background:#f8f6fd;border-color:#c9bfe8;}
+  .whs-c-top{display:flex;align-items:center;gap:7px;}
+  .whs-c-n{font-weight:700;font-size:13.5px;color:var(--navy);flex:1;line-height:1.35;}
+  .whs-tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;flex:none;}
+  .whs-tag-c{background:#f6e3e3;color:#9b3b3b;}
+  .whs-tag-n{background:#dcefe2;color:#27633c;}
+  .whs-c-y{font-size:11.5px;color:#9a9a9a;margin-top:4px;}
+  .whs-body{margin-top:9px;border-top:1px solid #ececec;padding-top:7px;}
+  .whs-h{font-size:11.5px;font-weight:700;color:#7a7a7a;margin:8px 0 4px;}
+  .whs-i{font-size:12.5px;color:#2f4858;padding:4px 2px;cursor:pointer;line-height:1.45;}
+  .whs-i:hover{color:var(--teal,#1f6f6b);}
+  .whs-i-sub{color:#929c9c;cursor:default;}
+  .whs-i-sub:hover{color:#929c9c;}
+  .whs-note{font-size:11.5px;color:#7f7450;background:#fdfaf0;border-radius:8px;padding:7px 9px;margin:7px 0;line-height:1.55;}
+  .whs-src{font-size:10.5px;color:#b0b0b0;margin:14px 2px 2px;line-height:1.6;}
   /* v149: 무형유산 묶음 안 「목록으로 보기」 줄 */
   .intan-list-row{padding:7px 10px;margin-top:4px;font-size:13px;color:#1f6f6b;font-weight:600;
     cursor:pointer;border-radius:8px;background:#f4f1ec;}
@@ -812,7 +844,14 @@
 <header>
   <div class="headerbar">
     <div class="brand">
-      <div class="brand-title"><span data-i18n="brandTitle">국가유산지도</span></div>
+      <!-- v157: 엑셀 시트처럼 두 지도를 오간다. 폰에서 머리말은 이미 두 줄이고
+           (제목 줄 / 단추 줄) 제목 옆이 288px 비어 있었다. 거기에 넣었으므로
+           머리말이 한 픽셀도 높아지지 않는다. -->
+      <div class="brand-title">
+        <span class="hm-sheet hm-sheet-on" id="hmSheetNat" onclick="window.hmSetSheet&amp;&amp;window.hmSetSheet(0)" data-i18n="brandTitle">국가유산지도</span>
+        <span class="hm-sheet-sep">｜</span>
+        <span class="hm-sheet" id="hmSheetWhs" onclick="window.hmSetSheet&amp;&amp;window.hmSetSheet(1)" data-i18n="brandTitleWhs">세계유산지도</span>
+      </div>
     </div>
     <div class="hb-actions">
       <button id="nearBtn" data-i18n="nearBtn" onclick="window.hmShowNear && window.hmShowNear()">내 주변</button>
@@ -882,6 +921,10 @@
 
       <h3 data-i18n="catTitle">지정종목</h3>
       <div class="cat-list" id="catList"></div>
+      <!-- v157: 세계유산지도 전용 칸. catList 를 지웠다 다시 그리면 지역 칸이
+           두 번 채워지므로(populateFilters 가 지역까지 만든다) 아예 따로 둔다.
+           시트를 오갈 때 보였다 숨었다 할 뿐이라 고른 체크가 그대로 남는다. -->
+      <div class="cat-list" id="whsList" style="display:none"></div>
 
       <!-- v140: 고른 뒤 지도로 건너가는 단추. 폰에서 무엇이든 골라야 나타난다. -->
       <button id="hmShowMapBtn" style="display:none" data-i18n="showMapBtn">지도 보기 →</button>
@@ -1164,7 +1207,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v156 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v157 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1269,6 +1312,7 @@ if(typeof INTANGIBLE_FIX_IMG !== "undefined" || typeof INTANGIBLE_FIX_DESC !== "
 <script src="data_fix_date.js?v=132"></script>
 <script src="data_festival.js?v=139"></script>
 <script src="data_visit.js?v=151"></script>
+<script src="data_whs.js?v=157"></script>
 <script>
 // 천연기념물 식물에 국가유산청 공식 세부분야(nc2)를 붙인다.
 // 분류 창에는 쓰지 않는다. 지도에서 점을 눌렀을 때 초록 리본에만 보인다.
@@ -1430,6 +1474,20 @@ const I18N = {
     visSrc: '한국관광공사 자료 · 가시기 전에 확인하세요',
     natPickHint: '아래에서 동물·식물·지질·지형·천연보호구역을 골라 주세요.',
     alsoSpecies: '이 종(種) 자체도 천연기념물이에요',
+    /* ── v157 세계유산지도 ────────────────────────────── */
+    brandTitleWhs: '세계유산지도',
+    whsBadge: '유네스코 세계유산',
+    whsCult: '문화유산',
+    whsNat: '자연유산',
+    whsAll: '세계유산',
+    whsYear: '{y}년 등재',
+    whsParts: '이 세계유산에 든 곳',
+    whsSub: '여기에 딸린 것 · 옮길 수 있는 유물이라 지도에는 안 찍어요',
+    whsSeaNote: '국가유산으로 지정된 곳은 아니에요. 유네스코가 정한 자리입니다.',
+    whsArea: '넓이 {n}ha',
+    whsSrc: '자료 · 유네스코 세계유산센터 (CC BY-SA 3.0 IGO) · 국가유산포털',
+    whsHint: '보고 싶은 세계유산을 고르세요',
+    whsCount: '세계유산 {n}건',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
@@ -1558,6 +1616,20 @@ const I18N = {
     visSrc: 'Korea Tourism Organization data · please check before visiting',
     natPickHint: 'Pick animals, plants, geology or reserves below.',
     alsoSpecies: 'The species itself is also a Natural Monument',
+    /* ── v157 World Heritage Map ───────────────────────── */
+    brandTitleWhs: 'World Heritage Map',
+    whsBadge: 'UNESCO World Heritage',
+    whsCult: 'Cultural',
+    whsNat: 'Natural',
+    whsAll: 'World Heritage',
+    whsYear: 'Inscribed {y}',
+    whsParts: 'Sites within this property',
+    whsSub: 'Associated movable objects — not pinned on the map',
+    whsSeaNote: 'Not a designated national heritage site. These are the UNESCO zones.',
+    whsArea: '{n} ha',
+    whsSrc: 'Source · UNESCO World Heritage Centre (CC BY-SA 3.0 IGO) · Korea Heritage Portal',
+    whsHint: 'Choose a World Heritage property',
+    whsCount: '{n} properties',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
@@ -1686,6 +1758,20 @@ const I18N = {
     visSrc: '韩国观光公社资料 · 前往前请再确认',
     natPickHint: '请在下方选择动物、植物、地质地形或天然保护区。',
     alsoSpecies: '该物种本身也是天然纪念物',
+    /* ── v157 世界遗产地图 ─────────────────────────────── */
+    brandTitleWhs: '世界遗产地图',
+    whsBadge: '联合国教科文组织世界遗产',
+    whsCult: '文化遗产',
+    whsNat: '自然遗产',
+    whsAll: '世界遗产',
+    whsYear: '{y}年列入',
+    whsParts: '该世界遗产包含的地点',
+    whsSub: '附属文物 · 可移动，地图上不标点',
+    whsSeaNote: '并非国家遗产指定地点，是联合国教科文组织划定的范围。',
+    whsArea: '面积 {n}公顷',
+    whsSrc: '资料 · 联合国教科文组织世界遗产中心 (CC BY-SA 3.0 IGO) · 国家遗产门户',
+    whsHint: '请选择要查看的世界遗产',
+    whsCount: '世界遗产 {n}项',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
@@ -1814,6 +1900,20 @@ const I18N = {
     visSrc: '韓国観光公社の資料 · お出かけ前にご確認ください',
     natPickHint: '下から動物・植物・地質地形・天然保護区域を選んでください。',
     alsoSpecies: 'この種そのものも天然記念物です',
+    /* ── v157 世界遺産地図 ─────────────────────────────── */
+    brandTitleWhs: '世界遺産地図',
+    whsBadge: 'ユネスコ世界遺産',
+    whsCult: '文化遺産',
+    whsNat: '自然遺産',
+    whsAll: '世界遺産',
+    whsYear: '{y}年登録',
+    whsParts: 'この世界遺産に含まれる場所',
+    whsSub: '付属する品 · 動かせる文化財なので地図には点を打ちません',
+    whsSeaNote: '国家遺産の指定地ではありません。ユネスコが定めた区域です。',
+    whsArea: '面積 {n}ha',
+    whsSrc: '資料 · ユネスコ世界遺産センター (CC BY-SA 3.0 IGO) · 国家遺産ポータル',
+    whsHint: '見たい世界遺産を選んでください',
+    whsCount: '世界遺産 {n}件',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
@@ -3542,6 +3642,277 @@ window.hmShowNearby = function(hid){
   L.popup({ maxWidth: 280 }).setLatLng([d.la, d.lo]).setContent(html).openOn(map);
 };
 
+/* ══════════════ 유네스코 세계유산 · 세계유산지도 (v157) ══════════════════
+   머리말에서 「국가유산지도 ｜ 세계유산지도」를 눌러 엑셀 시트처럼 오간다.
+
+   자료는 data_whs.js 에 있다. 그 파일이 없으면 시트 탭을 감추고
+   앱은 지금까지 하던 대로 그대로 돌아간다.
+
+   무엇이 어디에 붙는가
+     WHS_OF   붙박이 250곳   → 지도 점 · 유산 창의 띠 · 카드 목록
+     WHS_SUB  딸린 물건 70개 → 카드 목록에만. 탱화·목판처럼 옮길 수 있는 것은
+                                「어디에 있다」고 말할 수 없어 점을 안 찍는다.
+     WHS_SEA  갯벌 6곳       → 세계유산지도에서만 보이는 점.
+                                국가유산 지정이 없어 우리 자료에 아예 없다.
+                                좌표는 유네스코가 공개한 값 그대로다.
+
+   가른 기준은 또랑이와 정한 것이다 —
+   「붙박이에는 붙이고, 옮길 수 있는 물건에는 안 붙인다」                   */
+const HM_WHS_ON  = (typeof WHS_LIST !== 'undefined');
+let   hmWhsMode  = false;   // 지금 세계유산지도를 보고 있는가
+let   hmWhsCard  = '';      // 펼쳐 놓은 카드의 열쇠
+let   hmWhsSea   = null;    // 갯벌 6점 묶음
+let   hmWhsIdx   = null;    // 세계유산 → 딸린 유산 이름들
+
+function hmWhsSplit(v){ return v ? String(v).split(',') : []; }
+function hmWhsKeys(d){    return (HM_WHS_ON && d) ? hmWhsSplit(WHS_OF[d.n + '|' + (d.s||'')])  : []; }
+function hmWhsSubKeys(d){ return (HM_WHS_ON && d) ? hmWhsSplit(WHS_SUB[d.n + '|' + (d.s||'')]) : []; }
+function hmWhsOf(k){
+  if(!HM_WHS_ON) return null;
+  for(let i=0;i<WHS_LIST.length;i++) if(WHS_LIST[i].k === k) return WHS_LIST[i];
+  return null;
+}
+/* 세계유산 이름. 한국어가 아니면 유네스코 공식 영문을 쓴다.
+   중국어·일본어 공식 이름은 유네스코에 없어서 영문으로 둔다. 지어내지 않는다. */
+function hmWhsLabel(w){ return (hmLang === 'ko') ? w.ko : w.en; }
+function hmWhsTag(w){
+  return '<span class="whs-tag whs-tag-' + w.cat + '">'
+       + escapeHtml(hmT(w.cat === 'n' ? 'whsNat' : 'whsCult')) + '</span>';
+}
+
+/* 유산 창 맨 위에 붙는 띠. 누르면 그 세계유산 카드가 열린다.
+   창덕궁 안의 전각처럼 한 유산이 두 세계유산에 드는 일은 없지만,
+   옥산서원·병산서원은 「한국의 서원」과 「하회와 양동」에 모두 들어 있어
+   띠가 두 줄 나온다. 유네스코가 그렇게 등재해 놓았다. */
+function hmWhsBadge(d){
+  if(!HM_WHS_ON) return '';
+  let out = '';
+  hmWhsKeys(d).forEach(function(k){
+    const w = hmWhsOf(k); if(!w) return;
+    out += '<div class="whs-badge" onclick="window.hmOpenWhs&&window.hmOpenWhs(\'' + k + '\')">'
+         + '<span class="whs-badge-t">\u{1F3DB} ' + escapeHtml(hmT('whsBadge')) + '</span> · '
+         + escapeHtml(hmWhsLabel(w)) + ' ›</div>';
+  });
+  return out;
+}
+
+/* 세계유산마다 딸린 유산 이름을 한 번만 모아 둔다. */
+function hmWhsBuildIdx(){
+  hmWhsIdx = {};
+  WHS_LIST.forEach(function(w){ hmWhsIdx[w.k] = {fix:[], sub:[]}; });
+  [[WHS_OF,'fix'],[WHS_SUB,'sub']].forEach(function(pair){
+    const tbl = pair[0], slot = pair[1];
+    Object.keys(tbl).forEach(function(key){
+      const nm = key.split('|')[0];
+      hmWhsSplit(tbl[key]).forEach(function(k){ if(hmWhsIdx[k]) hmWhsIdx[k][slot].push(nm); });
+    });
+  });
+  Object.keys(hmWhsIdx).forEach(function(k){
+    hmWhsIdx[k].fix.sort(function(a,b){ return a.localeCompare(b,'ko'); });
+    hmWhsIdx[k].sub.sort(function(a,b){ return a.localeCompare(b,'ko'); });
+  });
+}
+
+function hmWhsCardHtml(w){
+  if(!hmWhsIdx) hmWhsBuildIdx();
+  const open = (hmWhsCard === w.k);
+  const ix   = hmWhsIdx[w.k] || {fix:[], sub:[]};
+  let h = '<div class="whs-card' + (open ? ' on' : '') + '" data-k="' + w.k + '">'
+        + '<div class="whs-c-top">' + hmWhsTag(w)
+        + '<span class="whs-c-n">' + escapeHtml(hmWhsLabel(w)) + '</span></div>'
+        + '<div class="whs-c-y">' + escapeHtml(hmT('whsYear').replace('{y}', w.yr)) + '</div>';
+  if(open){
+    h += '<div class="whs-body">';
+    /* 한국의 갯벌만 사정이 다르다. 여섯 곳 모두 습지보호지역으로 등재된 것이라
+       국가유산 지정이 없다. 그래서 우리 자료에 없고, 유네스코 좌표로 점을 찍었다. */
+    if(w.k === 'getbol' && typeof WHS_SEA !== 'undefined'){
+      h += '<div class="whs-note">' + escapeHtml(hmT('whsSeaNote')) + '</div>';
+      WHS_SEA.forEach(function(sp){
+        h += '<div class="whs-i" onclick="event.stopPropagation();window.hmWhsGoSea(' + sp.la + ',' + sp.lo + ')">'
+           + escapeHtml(hmLang === 'ko' ? sp.ko : sp.en)
+           + ' <span style="color:#aeaeae">· '
+           + escapeHtml(hmT('whsArea').replace('{n}', sp.ha.toLocaleString())) + '</span> →</div>';
+      });
+    }
+    if(ix.fix.length){
+      h += '<div class="whs-h">' + escapeHtml(hmT('whsParts')) + ' (' + ix.fix.length + ')</div>';
+      ix.fix.forEach(function(nm){
+        h += '<div class="whs-i" onclick="event.stopPropagation();window.hmWhsGo(\''
+           + nm.replace(/\\/g,'\\\\').replace(/'/g, "\\'") + '\')">' + escapeHtml(nm) + ' →</div>';
+      });
+    }
+    if(ix.sub.length){
+      h += '<div class="whs-h">' + escapeHtml(hmT('whsSub')) + ' (' + ix.sub.length + ')</div>';
+      ix.sub.forEach(function(nm){ h += '<div class="whs-i whs-i-sub">' + escapeHtml(nm) + '</div>'; });
+    }
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+
+function hmWhsBuildPanel(){
+  const box = document.getElementById('whsList');
+  if(!box || !HM_WHS_ON) return;
+  const nC = WHS_LIST.filter(function(w){ return w.cat === 'c'; }).length;
+  const nN = WHS_LIST.filter(function(w){ return w.cat === 'n'; }).length;
+  const on = {c:true, n:true};
+  box.querySelectorAll('.whsChk').forEach(function(e){ on[e.value] = e.checked; });
+  let h = '<div class="whs-topchk">'
+        + '<label><input type="checkbox" class="whsChk" value="c"' + (on.c ? ' checked' : '') + '> '
+        + escapeHtml(hmT('whsCult')) + ' (' + nC + ')</label>'
+        + '<label><input type="checkbox" class="whsChk" value="n"' + (on.n ? ' checked' : '') + '> '
+        + escapeHtml(hmT('whsNat')) + ' (' + nN + ')</label>'
+        + '</div>'
+        + '<div class="whs-h">' + escapeHtml(hmT('whsCount').replace('{n}', WHS_LIST.length)) + '</div>';
+  WHS_LIST.forEach(function(w){ h += hmWhsCardHtml(w); });
+  h += '<div class="whs-src">' + escapeHtml(hmT('whsSrc')) + '</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('.whsChk').forEach(function(c){
+    c.addEventListener('change', function(){
+      hmWhsShowSea(hmWhsMode);          // 갯벌도 자연유산이라 같이 켜지고 꺼진다
+      if(window.applyFilters) window.applyFilters();
+    });
+  });
+  box.querySelectorAll('.whs-card').forEach(function(c){
+    c.addEventListener('click', function(){
+      const k = c.getAttribute('data-k');
+      hmWhsCard = (hmWhsCard === k) ? '' : k;
+      hmWhsBuildPanel();
+      if(hmWhsCard){
+        const el = document.querySelector('.whs-card[data-k="' + hmWhsCard + '"]');
+        if(el) el.scrollIntoView({block:'nearest'});
+      }
+    });
+  });
+}
+
+/* 고른 갈래(문화·자연)가 켜져 있는가 */
+function hmWhsCatOn(cat){
+  const els = document.querySelectorAll('#whsList .whsChk');
+  if(!els.length) return true;
+  let yes = false;
+  els.forEach(function(e){ if(e.value === cat && e.checked) yes = true; });
+  return yes;
+}
+/* 이 유산이 지금 세계유산지도에 보여야 하는가 */
+function hmWhsVisible(d){
+  const ks = hmWhsKeys(d);
+  for(let i=0;i<ks.length;i++){
+    const w = hmWhsOf(ks[i]);
+    if(w && hmWhsCatOn(w.cat)) return true;
+  }
+  return false;
+}
+
+/* 갯벌 6점. 세계유산지도에서만 지도에 올린다.
+   말을 바꿀 때마다 새로 만든다 — 여섯 개뿐이라 값이 싸고,
+   창에 적힌 말이 바뀐 언어를 따라가야 하기 때문이다. */
+function hmWhsShowSea(on){
+  if(!HM_WHS_ON || typeof map === 'undefined' || !map || typeof WHS_SEA === 'undefined') return;
+  try{ if(hmWhsSea) map.removeLayer(hmWhsSea); }catch(e){}
+  hmWhsSea = null;
+  if(!on || !hmWhsCatOn('n')) return;
+  hmWhsSea = L.layerGroup();
+  WHS_SEA.forEach(function(sp){
+    const m = L.circleMarker([sp.la, sp.lo], {
+      radius:10, fillColor:'#27633c', color:'#fff', weight:4, fillOpacity:1, opacity:1, className:'hm-dot'
+    });
+    m.bindPopup('<div>'
+      + '<span class="popup-cat" style="background:#27633c">' + escapeHtml(hmT('whsNat')) + '</span>'
+      + '<div class="popup-title">' + escapeHtml(hmLang === 'ko' ? sp.ko : sp.en) + '</div>'
+      + '<div class="popup-meta">' + escapeHtml(hmT('whsArea').replace('{n}', sp.ha.toLocaleString())) + '</div>'
+      + '<div class="whs-badge" onclick="window.hmOpenWhs&&window.hmOpenWhs(\'getbol\')">'
+      +   '<span class="whs-badge-t">\u{1F3DB} ' + escapeHtml(hmT('whsBadge')) + '</span> · '
+      +   escapeHtml(hmLang === 'ko' ? '한국의 갯벌' : 'Getbol, Korean Tidal Flats') + ' ›</div>'
+      + '<div class="whs-note">' + escapeHtml(hmT('whsSeaNote')) + '</div>'
+      + '</div>');
+    m.bindTooltip('<div class="tip-cat">' + escapeHtml(hmT('whsNat')) + '</div><div class="tip-name">'
+      + escapeHtml(hmLang === 'ko' ? sp.ko : sp.en) + '</div>',
+      {direction:'top', offset:[0,-8], opacity:0.92, className:'marker-tip'});
+    hmWhsSea.addLayer(m);
+  });
+  try{ hmWhsSea.addTo(map); }catch(e){}
+}
+
+/* ── 시트 바꾸기 ──────────────────────────────────────────── */
+window.hmSetSheet = function(i, force){
+  if(!HM_WHS_ON) return;
+  const want = (i === 1);
+  if(want === hmWhsMode && !force) return;
+  hmWhsMode = want;
+
+  const a = document.getElementById('hmSheetNat'), b = document.getElementById('hmSheetWhs');
+  if(a) a.classList.toggle('hm-sheet-on', !hmWhsMode);
+  if(b) b.classList.toggle('hm-sheet-on',  hmWhsMode);
+
+  /* 「지정종목」 머리글을 「세계유산」으로 바꾼다. data-i18n 까지 같이 갈아 두어야
+     나중에 말을 바꿔도 제자리를 찾는다. */
+  const t = document.querySelector('h3[data-i18n="catTitle"], h3[data-i18n="whsAll"]');
+  if(t){
+    const key = hmWhsMode ? 'whsAll' : 'catTitle';
+    t.setAttribute('data-i18n', key);
+    t.textContent = hmT(key);
+  }
+  const cl = document.getElementById('catList'), wl = document.getElementById('whsList');
+  if(cl) cl.style.display = hmWhsMode ? 'none' : '';
+  if(wl) wl.style.display = hmWhsMode ? '' : 'none';
+  if(hmWhsMode) hmWhsBuildPanel();
+  hmWhsShowSea(hmWhsMode);
+
+  /* 주소에 꼬리표를 남긴다. heritagemap.co.kr/?w=1 을 알려 주면
+     세계유산지도가 바로 열린다. 블로그나 외국 분께 드릴 주소다. */
+  try{
+    history.replaceState(null, '', hmWhsMode ? (location.pathname + '?w=1') : location.pathname);
+  }catch(e){}
+
+  if(window.applyFilters) window.applyFilters();
+};
+
+/* 유산 창의 띠 → 그 세계유산 카드 */
+window.hmOpenWhs = function(k){
+  if(!HM_WHS_ON) return;
+  hmWhsCard = k;
+  try{ if(map) map.closePopup(); }catch(e){}
+  if(!hmWhsMode) window.hmSetSheet(1);
+  else hmWhsBuildPanel();
+  /* 폰에서는 왼쪽 칸이 접혀 있을 수 있다. 카드를 열어 놓고 안 보이면 헛일이다. */
+  try{ if(window.hmExpandAside) window.hmExpandAside(); }catch(e){}
+  setTimeout(function(){
+    const el = document.querySelector('.whs-card[data-k="' + k + '"]');
+    if(el) el.scrollIntoView({block:'center'});
+  }, 60);
+};
+
+/* 카드 목록 → 지도. 찾기 칸에 이름을 넣어 그 한 곳만 남긴다.
+   (종 카드에서 서식지로 갈 때 쓰는 hmGoHome 과 같은 방식) */
+window.hmWhsGo = function(nm){
+  const box = document.getElementById('searchBox');
+  if(box) box.value = nm;
+  if(window.applyFilters) window.applyFilters();
+  const wait = (typeof hmCollapseAside === 'function') ? hmCollapseAside() : 0;
+  setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, wait + 320);
+};
+/* 갯벌은 우리 자료에 이름이 없어 찾기로 갈 수 없다. 자리로 바로 옮긴다. */
+window.hmWhsGoSea = function(la, lo){
+  const wait = (typeof hmCollapseAside === 'function') ? hmCollapseAside() : 0;
+  setTimeout(function(){
+    try{ map.invalidateSize(); map.setView([la, lo], 11, {animate:false}); }catch(e){}
+  }, wait + 320);
+};
+
+/* 세계유산지도 주소(?w=1)로 들어왔으면 그 시트로 연다. */
+function hmWhsBoot(){
+  if(!HM_WHS_ON){
+    const b = document.getElementById('hmSheetWhs'), sp = document.querySelector('.hm-sheet-sep');
+    if(b) b.style.display = 'none';
+    if(sp) sp.style.display = 'none';
+    return;
+  }
+  let want = false;
+  try{ want = /[?&]w=1\b/.test(location.search); }catch(e){}
+  if(want) window.hmSetSheet(1);
+}
+
 function buildPopup(d, hid, visited, fromList){
   const img = d.i ? `<div class="popup-img-wrap"><img class="popup-img" loading="eager" fetchpriority="high" decoding="async" src="${escapeHtml(hmImgUrl(d.i))}" onerror="if(!this.dataset.hmFb &amp;&amp; this.src.indexOf('/thumb/')>-1){this.dataset.hmFb='1';this.src=this.src.replace('/thumb/','/');}else{this.parentNode.style.display='none';}"><span class="popup-img-zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/><path d="M10.5 7.5 v6 M7.5 10.5 h6"/></svg></span></div>` : '';
   const kakaoUrl = `https://map.kakao.com/link/to/${encodeURIComponent(d.n)},${d.la},${d.lo}`;
@@ -3574,6 +3945,7 @@ function buildPopup(d, hid, visited, fromList){
     <span class="popup-cat" style="background:${markerColorFor(d)}">${escapeHtml(catLabel(d.c))}${d.nc ? ' · '+escapeHtml(catLabel(d.nc2 || d.nc)) : ''}</span>
     <div class="popup-title">${escapeHtml(hmName(d))}</div>
     <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}</div>
+    ${hmWhsBadge(d)}
     ${hmSpeciesLink(d)}
     ${hmVisitBlock(d)}
     ${festBlock}
@@ -3714,6 +4086,14 @@ function hmDesc(d){
 
 function updateCount(n){
   window.hmLastFilteredCount = n;
+  /* v157: 세계유산지도에서는 「종류를 선택하세요」 안내가 뜨면 안 된다.
+     거기엔 지정종목 체크가 아예 없고, 들어가자마자 250곳이 찍혀야 한다. */
+  if(typeof hmWhsMode !== 'undefined' && hmWhsMode){
+    window.hmNothingPicked = false;
+    const e0 = document.getElementById('count');
+    if(e0) e0.textContent = (n === 0) ? hmT('whsHint') : (n.toLocaleString() + hmT('countSuffix'));
+    return;
+  }
   // 처음에는 아무 분류도 체크돼 있지 않다. 그때 "0건"만 뜨면 고장난 것처럼 보이므로
   // 무엇을 해야 하는지 안내 문구를 대신 보여준다.
   const sb = document.getElementById('searchBox');
@@ -3769,7 +4149,7 @@ function populateFilters(){
     heading.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#faf8f4;';
     heading.innerHTML = `
       <span class="group-swatch" style="background:${GROUP_COLORS[groupName]||'#555'}"></span>
-      <span class="group-label" style="flex:1;cursor:pointer;"><span class="i18n-cat" data-cat="${groupName}">${catLabel(groupName)}</span> <span style="color:#999;font-weight:500;">(${headTotal.toLocaleString()})</span></span>
+      <span class="group-label" style="flex:1;cursor:pointer;"><span class="i18n-cat" data-cat="${groupName}">${catLabel(groupName)}</span></span>
       <span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>
     `;
     catList.appendChild(heading);
@@ -3796,13 +4176,14 @@ function populateFilters(){
     const allKey = isIntan ? 'intanGo' : 'allInGroup';
     allLabel.innerHTML = `<input type="checkbox" class="groupChk" data-group="${groupName}"> `
       + `<span data-i18n="${allKey}">${escapeHtml(hmT(allKey))}</span> `
-      + `<span style="color:#999;font-weight:500">(${groupTotal.toLocaleString()})</span>`;
+      ;   /* v157: 또랑이 뜻에 따라 국가유산지도 쪽 괄호 숫자는 모두 뺐다.
+             세계유산지도 쪽은 17·15·2 처럼 작은 수라 도움이 되어 그대로 둔다. */
     subWrap.appendChild(allLabel);
 
     present.forEach(c => {
       const label = document.createElement('label');
       label.style.paddingLeft = '10px';
-      label.innerHTML = `<input type="checkbox" class="catChk" data-group="${groupName}" value="${c}"> <span class="i18n-cat" data-cat="${c}">${catLabel(c)}</span> <span style="color:#999">(${uniqCount(d=>d.c===c)})</span>`;
+      label.innerHTML = `<input type="checkbox" class="catChk" data-group="${groupName}" value="${c}"> <span class="i18n-cat" data-cat="${c}">${catLabel(c)}</span>`;
       subWrap.appendChild(label);
 
       if(c === '천연기념물'){
@@ -3852,7 +4233,7 @@ function populateFilters(){
           kidWrap.style.cssText = 'display:none;padding-left:16px;';
           if(ncCount > 0){
             const ncLabel = document.createElement('label');
-            ncLabel.innerHTML = `<input type="checkbox" class="natChk" data-parent="${nc}" value="${nc}"> <span class="i18n-cat" data-cat="${SUB_LABELS[nc]}">${catLabel(SUB_LABELS[nc])}</span> <span style="color:#999">(${ncCount})</span>`;
+            ncLabel.innerHTML = `<input type="checkbox" class="natChk" data-parent="${nc}" value="${nc}"> <span class="i18n-cat" data-cat="${SUB_LABELS[nc]}">${catLabel(SUB_LABELS[nc])}</span>`;
             kidWrap.appendChild(ncLabel);
           }
           if(spCount > 0){
@@ -3891,7 +4272,7 @@ function populateFilters(){
           const ncCount = uniqCount(d => d.c === '천연기념물' && d.nc === nc);
           if(ncCount === 0) return;
           const ncLabel = document.createElement('label');
-          ncLabel.innerHTML = `<input type="checkbox" class="natChk" value="${nc}"> <span class="i18n-cat" data-cat="${nc}">${catLabel(nc)}</span> <span style="color:#999">(${ncCount})</span>`;
+          ncLabel.innerHTML = `<input type="checkbox" class="natChk" value="${nc}"> <span class="i18n-cat" data-cat="${nc}">${catLabel(nc)}</span>`;
           natWrap.appendChild(ncLabel);
         });
 
@@ -3924,7 +4305,7 @@ function populateFilters(){
       const row = document.createElement('div');
       row.className = 'intan-list-row';
       row.innerHTML = '📜 <span data-i18n="intanListRow">' + escapeHtml(hmT('intanListRow')) + '</span>'
-        + ' <span style="color:#999;font-weight:500">(' + rest.toLocaleString() + ')</span> →';
+        + ' →';
       row.addEventListener('click', function(){ window.hmOpenIntangibleList(); });
       subWrap.appendChild(row);
     }
@@ -3963,7 +4344,7 @@ function populateFilters(){
            칸 자체는 지우지 않고 감춘다 — applyFilters 와 count 가 이 칸을 읽는다. */
         '<input type="checkbox" id="festOnlyChk" style="display:none">'
       + '<span class="fest-badge" style="flex:none;"><span data-i18n="festBadge">' + escapeHtml(hmT('festBadge')) + '</span></span>'
-      + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>'
+      + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span></span>'
       + '<span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>';
       catList.appendChild(fh);
       const fchk = fh.querySelector('#festOnlyChk');
@@ -4196,6 +4577,19 @@ function applyFilters(){
       for(let i = 0; i < allMarkers.length; i++){
         const m = allMarkers[i];
         const d = m._d;
+        /* v157: 세계유산지도에서는 셈이 통째로 다르다.
+           지정종목·축제·내 발자취를 보지 않고, 세계유산에 든 곳만 남긴다.
+           (발자취까지 끼워 주면 세계유산지도에 엉뚱한 점이 섞인다) */
+        if(hmWhsMode){
+          if(!hmWhsVisible(d)) continue;
+          if(useRegion){
+            if(region && d.r !== region) continue;
+            if(subRegion && d.s !== subRegion) continue;
+          }
+          if(q && !hmHit(qTok, d.n, d.a)) continue;
+          out.push(m);
+          continue;
+        }
         const isVisited = !!(m._hid && visitedSet.has(m._hid));
         // 이 유산이 「축제」 쪽으로 걸러져 들어오는가
         const festOk = festShow && m._fest && hmFestHasMonth(d, hmFestMonthSel);
@@ -4389,6 +4783,18 @@ function hmCollapseAside(){
    (\ubbf8\ub044\ub7ec\uc9c0\uba74 \u300c\uc9c0\ub3c4\uac00 \uc800 \ud63c\uc790 \uc6c0\uc9c1\uc778\ub2e4\u300d\ub85c \ubcf4\uc778\ub2e4)
 
    doResize \ub294 \ucc3d\uc744 \uc811\uac70\ub098 \ud3b4\ub294 \uc77c\uc744 \ud558\uace0, \uadf8 \uc6c0\uc9c1\uc784\uc774 \ub05d\ub098\uae30\uae4c\uc9c0 \uae30\ub2e4\ub9b4 \uc2dc\uac04(ms)\uc744 \ub3cc\ub824\uc900\ub2e4. */
+/* 접기의 짝. 세계유산 카드를 열 때처럼 「지금 왼쪽 창을 꼭 보여야」 할 때 쓴다. */
+function hmExpandAside(){
+  if(window.innerWidth >= 900) return 0;
+  const aside = document.querySelector('#view-map aside');
+  const toggle = document.getElementById('sidebarToggle');
+  if(!aside || !aside.classList.contains('collapsed')) return 0;
+  aside.classList.remove('collapsed');
+  if(toggle) toggle.textContent = '\u25c0';
+  return 300;
+}
+window.hmExpandAside = hmExpandAside;
+
 function hmResizeKeepingView(doResize){
   const wait = doResize() || 0;
   /* 창은 0.25초 동안 스르륵 접힌다. 다 접힌 뒤에 한 번만 가운데를 잡으면,
@@ -4992,6 +5398,7 @@ try{
   initMap();
   initIntangibleList();
   applyFilters();   // 마커 생성이 끝난 뒤 체크 상태에 맞춰 표시
+  hmWhsBoot();      // v157: ?w=1 로 들어왔으면 세계유산지도로 연다
 }catch(err){
   showMsg('페이지를 불러오는 중 오류가 발생했습니다: ' + err.message);
   console.error(err);
