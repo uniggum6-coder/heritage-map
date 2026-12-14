@@ -3087,6 +3087,10 @@ function initMap(){
     marker._d = d;
     marker._hid = hid;
     marker._fest = !!hmFest(d);   // 축제가 있는 곳인가 (딱지·거르기에 쓴다)
+    /* v157: 축제 이름으로도 찾을 수 있게 미리 붙여 둔다.
+       「비사벌」을 치면 창녕 술정리 동 삼층석탑이, 「달빛기행」을 치면 창덕궁이 나온다.
+       찾을 때마다 모으면 1만 4천 번을 다시 훑어야 하므로 여기서 한 번만 만든다. */
+    marker._festN = marker._fest ? hmFest(d).map(function(f){ return f.n; }).join(' ') : '';
     marker.bindPopup(buildPopup(d, hid, false));
     marker.bindTooltip(`<div class="tip-cat">${escapeHtml(catLabel(d.c))}</div><div class="tip-name">${escapeHtml(hmName(d))}</div>`, {direction:'top', offset:[0,-8], opacity:0.92, className:'marker-tip'});
     markerByHid[hid] = marker;
@@ -4738,7 +4742,7 @@ function applyFilters(){
             if(region && d.r !== region) continue;
             if(subRegion && d.s !== subRegion) continue;
           }
-          if(q && !hmHit(qTok, d.n, d.a)) continue;
+          if(q && !hmHit(qTok, d.n, d.a, m._festN)) continue;
           out.push(m);
           continue;
         }
@@ -4753,7 +4757,7 @@ function applyFilters(){
           if(region && d.r !== region) continue;
           if(subRegion && d.s !== subRegion) continue;
         }
-        if(q && !hmHit(qTok, d.n, d.a)) continue;
+        if(q && !hmHit(qTok, d.n, d.a, m._festN)) continue;
         out.push(m);
       }
       return out;
@@ -4872,7 +4876,7 @@ function hmNearPasses(m, ctx){
     if(!ctx.checkedSet.has(d.c)) return false;
     if(d.c === '천연기념물' && !ctx.checkedNat.has(d.nc)) return false;
   }
-  if(ctx.q && !hmHit(ctx.qTok, d.n, d.a)) return false;
+  if(ctx.q && !hmHit(ctx.qTok, d.n, d.a, m._festN)) return false;
   return true;
 }
 
