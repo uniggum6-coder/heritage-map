@@ -104,6 +104,7 @@
   .whs-src{font-size:10.5px;color:#b0b0b0;margin:14px 2px 2px;line-height:1.6;}
   .whs-back{font-size:12.5px;color:var(--teal,#1f6f6b);font-weight:600;cursor:pointer;padding:4px 2px 8px;}
   .whs-tip{font-size:12px;color:#9a9a9a;line-height:1.6;margin:10px 2px;}
+  .whs-desc{font-size:12.5px;color:#3b4a52;line-height:1.75;margin:4px 2px 10px;}
   /* v149: 무형유산 묶음 안 「목록으로 보기」 줄 */
   .intan-list-row{padding:7px 10px;margin-top:4px;font-size:13px;color:#1f6f6b;font-weight:600;
     cursor:pointer;border-radius:8px;background:#f4f1ec;}
@@ -1487,7 +1488,7 @@ const I18N = {
     whsSub: '여기에 딸린 것 · 옮길 수 있는 유물이라 지도에는 안 찍어요',
     whsSeaNote: '국가유산으로 지정된 곳은 아니에요. 유네스코가 정한 자리입니다.',
     whsArea: '넓이 {n}ha',
-    whsSrc: '자료 · 유네스코 세계유산센터 (CC BY-SA 3.0 IGO) · 국가유산포털',
+    whsSrc: '유네스코 세계유산센터·국가유산포털 자료를 바탕으로 국가유산지도가 간추린 글입니다.',
     whsHint: '보고 싶은 세계유산을 고르세요',
     whsCount: '세계유산 {n}건',
     whsBack: '← 세계유산 고르기로',
@@ -1631,7 +1632,7 @@ const I18N = {
     whsSub: 'Associated movable objects — not pinned on the map',
     whsSeaNote: 'Not a designated national heritage site. These are the UNESCO zones.',
     whsArea: '{n} ha',
-    whsSrc: 'Source · UNESCO World Heritage Centre (CC BY-SA 3.0 IGO) · Korea Heritage Portal',
+    whsSrc: 'Summarised by Korea Heritage Map from UNESCO World Heritage Centre and Korea Heritage Portal data.',
     whsHint: 'Choose a World Heritage property',
     whsCount: '{n} properties',
     whsBack: '← Back to World Heritage',
@@ -1775,7 +1776,7 @@ const I18N = {
     whsSub: '附属文物 · 可移动，地图上不标点',
     whsSeaNote: '并非国家遗产指定地点，是联合国教科文组织划定的范围。',
     whsArea: '面积 {n}公顷',
-    whsSrc: '资料 · 联合国教科文组织世界遗产中心 (CC BY-SA 3.0 IGO) · 国家遗产门户',
+    whsSrc: '本文由国家遗产地图根据联合国教科文组织世界遗产中心及国家遗产门户资料整理。',
     whsHint: '请选择要查看的世界遗产',
     whsCount: '世界遗产 {n}项',
     whsBack: '← 返回世界遗产',
@@ -1919,7 +1920,7 @@ const I18N = {
     whsSub: '付属する品 · 動かせる文化財なので地図には点を打ちません',
     whsSeaNote: '国家遺産の指定地ではありません。ユネスコが定めた区域です。',
     whsArea: '面積 {n}ha',
-    whsSrc: '資料 · ユネスコ世界遺産センター (CC BY-SA 3.0 IGO) · 国家遺産ポータル',
+    whsSrc: 'ユネスコ世界遺産センターおよび国家遺産ポータルの資料をもとに、国家遺産地図がまとめた文章です。',
     whsHint: '見たい世界遺産を選んでください',
     whsCount: '世界遺産 {n}件',
     whsBack: '← 世界遺産にもどる',
@@ -3673,10 +3674,11 @@ let   hmWhsMode  = false;   // 지금 세계유산지도를 보고 있는가
 let   hmWhsCard  = '';      // 펼쳐 놓은 카드의 열쇠
 let   hmWhsSea   = null;    // 갯벌 6점 묶음
 let   hmWhsIdx   = null;    // 세계유산 → 딸린 유산 이름들
+const  hmWhsGrpOpen = {c:false, n:false};   // 묶음 줄을 펼쳐 놨는가
 /* 고른 갈래를 칸(DOM)이 아니라 여기에 적어 둔다.
    카드를 띄우면 체크 칸이 잠깐 사라지는데, 그때 칸에서 읽으면
    「아무것도 안 켰다」로 잘못 알아 카드를 닫는 순간 체크가 풀렸다. */
-const  hmWhsCat  = {c:false, n:false};
+const  hmWhsPick = new Set();   // 켜 놓은 세계유산들의 열쇠
 
 function hmWhsSplit(v){ return v ? String(v).split(',') : []; }
 function hmWhsKeys(d){    return (HM_WHS_ON && d) ? hmWhsSplit(WHS_OF[d.n + '|' + (d.s||'')])  : []; }
@@ -3686,9 +3688,12 @@ function hmWhsOf(k){
   for(let i=0;i<WHS_LIST.length;i++) if(WHS_LIST[i].k === k) return WHS_LIST[i];
   return null;
 }
-/* 세계유산 이름. 한국어가 아니면 유네스코 공식 영문을 쓴다.
-   중국어·일본어 공식 이름은 유네스코에 없어서 영문으로 둔다. 지어내지 않는다. */
-function hmWhsLabel(w){ return (hmLang === 'ko') ? w.ko : w.en; }
+/* 세계유산 이름. 네 나라 말을 모두 적어 두었다.
+   영문은 유네스코 공식 이름이고, 중국어·일본어는 널리 쓰이는 표기를 썼다. */
+function hmWhsLabel(w){
+  if(hmLang === 'ko') return w.ko;
+  return w[hmLang] || w.en || w.ko;
+}
 function hmWhsTag(w){
   return '<span class="whs-tag whs-tag-' + w.cat + '">'
        + escapeHtml(hmT(w.cat === 'n' ? 'whsNat' : 'whsCult')) + '</span>';
@@ -3737,6 +3742,12 @@ function hmWhsCardHtml(w){
         + '<div class="whs-c-y">' + escapeHtml(hmT('whsYear').replace('{y}', w.yr)) + '</div>';
   if(open){
     h += '<div class="whs-body">';
+    /* 소개 글. 한국어·영어만 있고, 중국어·일본어 화면에서는 영어로 받아 준다. */
+    if(typeof WHS_DESC !== 'undefined' && WHS_DESC[w.k]){
+      const dd = WHS_DESC[w.k];
+      const txt = (hmLang === 'ko') ? dd.ko : (dd[hmLang] || dd.en || dd.ko);
+      if(txt) h += '<div class="whs-desc">' + escapeHtml(txt) + '</div>';
+    }
     /* 한국의 갯벌만 사정이 다르다. 여섯 곳 모두 습지보호지역으로 등재된 것이라
        국가유산 지정이 없다. 그래서 우리 자료에 없고, 유네스코 좌표로 점을 찍었다. */
     if(w.k === 'getbol' && typeof WHS_SEA !== 'undefined'){
@@ -3769,7 +3780,6 @@ function hmWhsBuildPanel(){
   if(!box || !HM_WHS_ON) return;
   const nC = WHS_LIST.filter(function(w){ return w.cat === 'c'; }).length;
   const nN = WHS_LIST.filter(function(w){ return w.cat === 'n'; }).length;
-  const on = hmWhsCat;   // v157: 처음에는 아무것도 안 켠다 (국가유산지도와 같게)
   /* v157: 17장을 늘어놓지 않는다.
      또랑이와 「목록은 빼고, 띠를 누르면 그 카드 하나만」으로 정했다.
      그래서 평소에는 체크 두 줄뿐이고, 카드는 눌렀을 때만 그 한 장이 뜬다. */
@@ -3784,20 +3794,27 @@ function hmWhsBuildPanel(){
     } else { hmWhsCard = ''; }
   }
   if(!h){
-    h = '<div class="whs-topchk">'
-      + '<label><input type="checkbox" class="whsChk" value="c"' + (on.c ? ' checked' : '') + '> '
-      + escapeHtml(hmT('whsCult')) + ' (' + nC + ')</label>'
-      + '<label><input type="checkbox" class="whsChk" value="n"' + (on.n ? ' checked' : '') + '> '
-      + escapeHtml(hmT('whsNat')) + ' (' + nN + ')</label>'
-      + '</div>'
+    /* 국가유산지도의 「자연유산 ▶ / 국가지정 문화유산 ▶」과 똑같은 모양이다.
+       묶음 줄을 누르면 아래로 펼쳐지고, 그 안에서 하나씩 고른다.
+       펼쳐 둔 채로 두는지(열림/닫힘)도 그대로 기억한다. */
+    h = hmWhsGroupHtml('c', hmT('whsCult'), nC, '#c0392b')
+      + hmWhsGroupHtml('n', hmT('whsNat'),  nN, '#2e8b57')
       + '<div class="whs-tip">' + escapeHtml(hmT('whsTip')) + '</div>';
   }
   box.innerHTML = h;
+  /* 묶음 줄을 누르면 펼쳤다 접었다 */
+  box.querySelectorAll('.whs-grp').forEach(function(g){
+    g.addEventListener('click', function(){
+      const cat = g.getAttribute('data-cat');
+      hmWhsGrpOpen[cat] = !hmWhsGrpOpen[cat];
+      hmWhsBuildPanel();
+    });
+  });
+  /* 세계유산 하나씩 */
   box.querySelectorAll('.whsChk').forEach(function(c){
     c.addEventListener('change', function(){
-      hmWhsCat[c.value] = c.checked;
-      hmWhsShowSea(hmWhsMode);          // 갯벌도 자연유산이라 같이 켜지고 꺼진다
-      if(window.applyFilters) window.applyFilters();
+      if(c.checked) hmWhsPick.add(c.value); else hmWhsPick.delete(c.value);
+      hmWhsAfterPick();
     });
   });
   /* 카드를 띄워 놓았을 때 카드 바깥(제목 줄)을 누르면 닫는다. */
@@ -3807,15 +3824,41 @@ function hmWhsBuildPanel(){
   });
 }
 
+/* 묶음 줄 한 칸. 국가유산지도의 group-heading 과 같은 모양·같은 글씨로 짓는다. */
+function hmWhsGroupHtml(cat, label, n, color){
+  const open = !!hmWhsGrpOpen[cat];
+  const mine = WHS_LIST.filter(function(w){ return w.cat === cat; });
+  let h = '<div class="group-heading whs-grp" data-cat="' + cat + '" '
+        + 'style="font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;'
+        + 'align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#faf8f4;cursor:pointer;">'
+        + '<span class="group-swatch" style="background:' + color + '"></span>'
+        + '<span class="group-label" style="flex:1;">' + escapeHtml(label)
+        + ' <span style="color:#999;font-weight:500;">(' + n + ')</span></span>'
+        + '<span class="group-arrow" style="font-size:11px;color:#999;'
+        + (open ? 'transform:rotate(90deg);' : '') + '">\u25B6</span></div>';
+  if(!open) return h;
+  /* v157: 또랑이 뜻에 따라 「전부」 줄은 두지 않는다. 열다섯 개뿐이라
+     하나씩 고르는 편이 오히려 또렷하다. */
+  h += '<div class="whs-sub">';
+  mine.forEach(function(w){
+    h += '<label style="padding-left:10px;"><input type="checkbox" class="whsChk" value="' + w.k + '"'
+       + (hmWhsPick.has(w.k) ? ' checked' : '') + '> ' + escapeHtml(hmWhsLabel(w))
+       + ' <span style="color:#b4b4b4;font-weight:400;font-size:11.5px;">' + w.yr + '</span></label>';
+  });
+  return h + '</div>';
+}
+function hmWhsAfterPick(){
+  hmWhsBuildPanel();
+  hmWhsShowSea(hmWhsMode);          // 갯벌은 「한국의 갯벌」을 켰을 때만
+  if(window.applyFilters) window.applyFilters();
+}
+
 /* 고른 갈래(문화·자연)가 켜져 있는가 */
-function hmWhsCatOn(cat){ return !!hmWhsCat[cat]; }
+function hmWhsCatOn(cat){ return WHS_LIST.some(function(w){ return w.cat === cat && hmWhsPick.has(w.k); }); }
 /* 이 유산이 지금 세계유산지도에 보여야 하는가 */
 function hmWhsVisible(d){
   const ks = hmWhsKeys(d);
-  for(let i=0;i<ks.length;i++){
-    const w = hmWhsOf(ks[i]);
-    if(w && hmWhsCatOn(w.cat)) return true;
-  }
+  for(let i=0;i<ks.length;i++) if(hmWhsPick.has(ks[i])) return true;
   return false;
 }
 
@@ -3826,7 +3869,7 @@ function hmWhsShowSea(on){
   if(!HM_WHS_ON || typeof map === 'undefined' || !map || typeof WHS_SEA === 'undefined') return;
   try{ if(hmWhsSea) map.removeLayer(hmWhsSea); }catch(e){}
   hmWhsSea = null;
-  if(!on || !hmWhsCatOn('n')) return;
+  if(!on || !hmWhsPick.has('getbol')) return;   // 갯벌은 「한국의 갯벌」을 켰을 때만
   hmWhsSea = L.layerGroup();
   WHS_SEA.forEach(function(sp){
     const m = L.circleMarker([sp.la, sp.lo], {
@@ -4107,8 +4150,10 @@ function updateCount(n){
      거기엔 지정종목 체크가 아예 없고, 들어가자마자 250곳이 찍혀야 한다. */
   if(typeof hmWhsMode !== 'undefined' && hmWhsMode){
     window.hmNothingPicked = false;
+    const extra = (typeof hmWhsSea !== 'undefined' && hmWhsSea) ? hmWhsSea.getLayers().length : 0;
+    const tot = n + extra;   // 갯벌 6점은 우리 자료에 없어 따로 더해 준다
     const e0 = document.getElementById('count');
-    if(e0) e0.textContent = (n === 0) ? hmT('whsHint') : (n.toLocaleString() + hmT('countSuffix'));
+    if(e0) e0.textContent = (tot === 0) ? hmT('whsHint') : (tot.toLocaleString() + hmT('countSuffix'));
     return;
   }
   // 처음에는 아무 분류도 체크돼 있지 않다. 그때 "0건"만 뜨면 고장난 것처럼 보이므로
