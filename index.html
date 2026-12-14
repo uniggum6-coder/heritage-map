@@ -2838,7 +2838,11 @@ function refreshFestMarks(){
      다만 「축제가 있는 곳만」을 켠 때는 축제를 찾아보려는 것이므로
      전국 보기에서도 그대로 띄운다. */
   const festOnlyEl = document.getElementById('festOnlyChk');
-  const festOnly = !!(festOnlyEl && festOnlyEl.checked);
+  /* v157: 세계유산지도에서도 전국 화면부터 딱지를 띄운다.
+     축제가 있는 세계유산은 250곳 가운데 15곳뿐이라 겹칠 일이 거의 없고,
+     「어디에 가면 축제까지 볼 수 있나」를 처음부터 보여 주는 편이 낫다. */
+  const festOnly = !!(festOnlyEl && festOnlyEl.checked)
+                || (typeof hmWhsMode !== 'undefined' && hmWhsMode);
   if(!festOnly && map && map.getZoom() < 9) return;
   const bySpot = {};
   festSpotLayer.eachLayer(function(m){
@@ -3798,8 +3802,7 @@ function hmWhsBuildPanel(){
        묶음 줄을 누르면 아래로 펼쳐지고, 그 안에서 하나씩 고른다.
        펼쳐 둔 채로 두는지(열림/닫힘)도 그대로 기억한다. */
     h = hmWhsGroupHtml('c', hmT('whsCult'), nC, '#c0392b')
-      + hmWhsGroupHtml('n', hmT('whsNat'),  nN, '#2e8b57')
-      + '<div class="whs-tip">' + escapeHtml(hmT('whsTip')) + '</div>';
+      + hmWhsGroupHtml('n', hmT('whsNat'),  nN, '#2e8b57');
   }
   box.innerHTML = h;
   /* 묶음 줄을 누르면 펼쳤다 접었다 */
