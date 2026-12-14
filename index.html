@@ -102,6 +102,8 @@
   .whs-i-sub:hover{color:#929c9c;}
   .whs-note{font-size:11.5px;color:#7f7450;background:#fdfaf0;border-radius:8px;padding:7px 9px;margin:7px 0;line-height:1.55;}
   .whs-src{font-size:10.5px;color:#b0b0b0;margin:14px 2px 2px;line-height:1.6;}
+  .whs-back{font-size:12.5px;color:var(--teal,#1f6f6b);font-weight:600;cursor:pointer;padding:4px 2px 8px;}
+  .whs-tip{font-size:12px;color:#9a9a9a;line-height:1.6;margin:10px 2px;}
   /* v149: 무형유산 묶음 안 「목록으로 보기」 줄 */
   .intan-list-row{padding:7px 10px;margin-top:4px;font-size:13px;color:#1f6f6b;font-weight:600;
     cursor:pointer;border-radius:8px;background:#f4f1ec;}
@@ -1488,6 +1490,8 @@ const I18N = {
     whsSrc: '자료 · 유네스코 세계유산센터 (CC BY-SA 3.0 IGO) · 국가유산포털',
     whsHint: '보고 싶은 세계유산을 고르세요',
     whsCount: '세계유산 {n}건',
+    whsBack: '← 세계유산 고르기로',
+    whsTip: '문화유산이나 자연유산을 고르면 지도에 점이 찍혀요. 점을 눌러 창 안의 🏛 띠를 누르면 그 세계유산 이야기가 여기 열립니다.',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
@@ -1630,6 +1634,8 @@ const I18N = {
     whsSrc: 'Source · UNESCO World Heritage Centre (CC BY-SA 3.0 IGO) · Korea Heritage Portal',
     whsHint: 'Choose a World Heritage property',
     whsCount: '{n} properties',
+    whsBack: '← Back to World Heritage',
+    whsTip: 'Tick Cultural or Natural to put dots on the map. Tap a dot, then the 🏛 strip inside, to open that property here.',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
@@ -1772,6 +1778,8 @@ const I18N = {
     whsSrc: '资料 · 联合国教科文组织世界遗产中心 (CC BY-SA 3.0 IGO) · 国家遗产门户',
     whsHint: '请选择要查看的世界遗产',
     whsCount: '世界遗产 {n}项',
+    whsBack: '← 返回世界遗产',
+    whsTip: '勾选文化遗产或自然遗产，地图上便会出现标点。点击标点后再点窗口内的 🏛 条，该世界遗产的介绍就会显示在这里。',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
@@ -1914,6 +1922,8 @@ const I18N = {
     whsSrc: '資料 · ユネスコ世界遺産センター (CC BY-SA 3.0 IGO) · 国家遺産ポータル',
     whsHint: '見たい世界遺産を選んでください',
     whsCount: '世界遺産 {n}件',
+    whsBack: '← 世界遺産にもどる',
+    whsTip: '文化遺産か自然遺産を選ぶと地図に点が出ます。点を押し、窓の中の 🏛 の帯を押すと、その世界遺産がここに開きます。',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
@@ -3663,6 +3673,10 @@ let   hmWhsMode  = false;   // 지금 세계유산지도를 보고 있는가
 let   hmWhsCard  = '';      // 펼쳐 놓은 카드의 열쇠
 let   hmWhsSea   = null;    // 갯벌 6점 묶음
 let   hmWhsIdx   = null;    // 세계유산 → 딸린 유산 이름들
+/* 고른 갈래를 칸(DOM)이 아니라 여기에 적어 둔다.
+   카드를 띄우면 체크 칸이 잠깐 사라지는데, 그때 칸에서 읽으면
+   「아무것도 안 켰다」로 잘못 알아 카드를 닫는 순간 체크가 풀렸다. */
+const  hmWhsCat  = {c:false, n:false};
 
 function hmWhsSplit(v){ return v ? String(v).split(',') : []; }
 function hmWhsKeys(d){    return (HM_WHS_ON && d) ? hmWhsSplit(WHS_OF[d.n + '|' + (d.s||'')])  : []; }
@@ -3755,45 +3769,46 @@ function hmWhsBuildPanel(){
   if(!box || !HM_WHS_ON) return;
   const nC = WHS_LIST.filter(function(w){ return w.cat === 'c'; }).length;
   const nN = WHS_LIST.filter(function(w){ return w.cat === 'n'; }).length;
-  const on = {c:true, n:true};
-  box.querySelectorAll('.whsChk').forEach(function(e){ on[e.value] = e.checked; });
-  let h = '<div class="whs-topchk">'
-        + '<label><input type="checkbox" class="whsChk" value="c"' + (on.c ? ' checked' : '') + '> '
-        + escapeHtml(hmT('whsCult')) + ' (' + nC + ')</label>'
-        + '<label><input type="checkbox" class="whsChk" value="n"' + (on.n ? ' checked' : '') + '> '
-        + escapeHtml(hmT('whsNat')) + ' (' + nN + ')</label>'
-        + '</div>'
-        + '<div class="whs-h">' + escapeHtml(hmT('whsCount').replace('{n}', WHS_LIST.length)) + '</div>';
-  WHS_LIST.forEach(function(w){ h += hmWhsCardHtml(w); });
-  h += '<div class="whs-src">' + escapeHtml(hmT('whsSrc')) + '</div>';
+  const on = hmWhsCat;   // v157: 처음에는 아무것도 안 켠다 (국가유산지도와 같게)
+  /* v157: 17장을 늘어놓지 않는다.
+     또랑이와 「목록은 빼고, 띠를 누르면 그 카드 하나만」으로 정했다.
+     그래서 평소에는 체크 두 줄뿐이고, 카드는 눌렀을 때만 그 한 장이 뜬다. */
+  let h = '';
+  if(hmWhsCard){
+    const w = hmWhsOf(hmWhsCard);
+    if(w){
+      h = '<div class="whs-back" onclick="window.hmWhsCloseCard&&window.hmWhsCloseCard()">'
+        + escapeHtml(hmT('whsBack')) + '</div>'
+        + hmWhsCardHtml(w)
+        + '<div class="whs-src">' + escapeHtml(hmT('whsSrc')) + '</div>';
+    } else { hmWhsCard = ''; }
+  }
+  if(!h){
+    h = '<div class="whs-topchk">'
+      + '<label><input type="checkbox" class="whsChk" value="c"' + (on.c ? ' checked' : '') + '> '
+      + escapeHtml(hmT('whsCult')) + ' (' + nC + ')</label>'
+      + '<label><input type="checkbox" class="whsChk" value="n"' + (on.n ? ' checked' : '') + '> '
+      + escapeHtml(hmT('whsNat')) + ' (' + nN + ')</label>'
+      + '</div>'
+      + '<div class="whs-tip">' + escapeHtml(hmT('whsTip')) + '</div>';
+  }
   box.innerHTML = h;
   box.querySelectorAll('.whsChk').forEach(function(c){
     c.addEventListener('change', function(){
+      hmWhsCat[c.value] = c.checked;
       hmWhsShowSea(hmWhsMode);          // 갯벌도 자연유산이라 같이 켜지고 꺼진다
       if(window.applyFilters) window.applyFilters();
     });
   });
+  /* 카드를 띄워 놓았을 때 카드 바깥(제목 줄)을 누르면 닫는다. */
   box.querySelectorAll('.whs-card').forEach(function(c){
-    c.addEventListener('click', function(){
-      const k = c.getAttribute('data-k');
-      hmWhsCard = (hmWhsCard === k) ? '' : k;
-      hmWhsBuildPanel();
-      if(hmWhsCard){
-        const el = document.querySelector('.whs-card[data-k="' + hmWhsCard + '"]');
-        if(el) el.scrollIntoView({block:'nearest'});
-      }
-    });
+    const top = c.querySelector('.whs-c-top');
+    if(top) top.addEventListener('click', function(){ window.hmWhsCloseCard(); });
   });
 }
 
 /* 고른 갈래(문화·자연)가 켜져 있는가 */
-function hmWhsCatOn(cat){
-  const els = document.querySelectorAll('#whsList .whsChk');
-  if(!els.length) return true;
-  let yes = false;
-  els.forEach(function(e){ if(e.value === cat && e.checked) yes = true; });
-  return yes;
-}
+function hmWhsCatOn(cat){ return !!hmWhsCat[cat]; }
 /* 이 유산이 지금 세계유산지도에 보여야 하는가 */
 function hmWhsVisible(d){
   const ks = hmWhsKeys(d);
@@ -3882,6 +3897,8 @@ window.hmOpenWhs = function(k){
     if(el) el.scrollIntoView({block:'center'});
   }, 60);
 };
+
+window.hmWhsCloseCard = function(){ hmWhsCard = ''; hmWhsBuildPanel(); };
 
 /* 카드 목록 → 지도. 찾기 칸에 이름을 넣어 그 한 곳만 남긴다.
    (종 카드에서 서식지로 갈 때 쓰는 hmGoHome 과 같은 방식) */
