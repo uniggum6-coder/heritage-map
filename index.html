@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v149 (2026-12-14)">
+  <meta name="hm-build" content="v150 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1138,7 +1138,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v149 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v150 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3657,14 +3657,24 @@ function populateFilters(){
       fh.className = 'group-heading';
       fh.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#fbf3ea;';
       fh.innerHTML =
-        '<input type="checkbox" id="festOnlyChk" style="width:16px;height:16px;flex:none;cursor:pointer;">'
+        /* v150: 앞쪽 체크박스를 눈에서 치웠다. 다른 묶음 줄(자연유산 따위)에도
+           체크박스가 없어 모양이 어긋났기 때문이다. 줄을 누르면 켜지고 꺼진다.
+           칸 자체는 지우지 않고 감춘다 — applyFilters 와 count 가 이 칸을 읽는다. */
+        '<input type="checkbox" id="festOnlyChk" style="display:none">'
       + '<span class="fest-badge" style="flex:none;"><span data-i18n="festBadge">' + escapeHtml(hmT('festBadge')) + '</span></span>'
-      + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>';
+      + '<span class="group-label" style="flex:1;cursor:pointer;"><span data-i18n="festCat">' + escapeHtml(hmT('festCat')) + '</span> <span style="color:#999;font-weight:500;">(' + festCount.toLocaleString() + ')</span></span>'
+      + '<span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>';
       catList.appendChild(fh);
       const fchk = fh.querySelector('#festOnlyChk');
+      const farrow = fh.querySelector('.group-arrow');
       /* 「축제가 있는 곳」을 켤 때는 창을 접지 않는다. 바로 아래 달 칸을 골라야 하기 때문이다.
          창은 달을 고르거나 「모두 보기」를 눌렀을 때 접힌다. */
-      fh.querySelector('.group-label').addEventListener('click', () => { fchk.checked = !fchk.checked; applyFilters(); });
+      fh.style.cursor = 'pointer';
+      fh.addEventListener('click', () => {
+        fchk.checked = !fchk.checked;
+        if(farrow) farrow.style.transform = fchk.checked ? 'rotate(90deg)' : 'rotate(0deg)';
+        applyFilters(); syncMonthBox(); hmSyncShowMapBtn();
+      });
       fchk.addEventListener('change', () => { applyFilters(); hmSyncShowMapBtn(); });
 
       /* 달 고르기 — 「이번 달에 뭐 하나」를 보고 갈 데를 정하라고 둔다.
@@ -3719,7 +3729,7 @@ function populateFilters(){
         if(fchk.checked){ try{ mw.scrollIntoView({block:'nearest'}); }catch(e){} }
       }
       fchk.addEventListener('change', syncMonthBox);
-      fh.querySelector('.group-label').addEventListener('click', syncMonthBox);
+      // v150: 줄 전체를 누르면 위에서 한꺼번에 처리한다(여기서 또 부르면 두 번 돈다)
       paintMonths();
       syncMonthBox();
     }
