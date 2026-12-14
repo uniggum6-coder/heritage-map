@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v148 (2026-12-14)">
+  <meta name="hm-build" content="v149 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -70,8 +70,10 @@
   /* .brand .src-note 는 2026-12-07에 도움말 안으로 옮겨 머리에서 쓰지 않는다 */
   .brand .logo-mark{height:26px;width:auto;flex:none;}
   .brand .brand-sub{font-size:12px;opacity:0.8;margin-left:22px;}
-  #tabListBtn{margin-top:14px;width:100%;padding:9px;background:var(--teal);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
-  #tabListBtn:hover{background:var(--navy);}
+  /* v149: 무형유산 묶음 안 「목록으로 보기」 줄 */
+  .intan-list-row{padding:7px 10px;margin-top:4px;font-size:13px;color:#1f6f6b;font-weight:600;
+    cursor:pointer;border-radius:8px;background:#f4f1ec;}
+  .intan-list-row:hover{background:#ebe6dd;}
   /* v140: 「지도 보기 →」. 왼쪽 창 아래에 붙어 따라다니게 해서, 긴 목록을
      한참 내려가 고르고 있어도 늘 손에 닿게 한다. 컴퓨터에서는 안 쓴다. */
   #hmShowMapBtn{position:sticky;bottom:0;margin-top:12px;width:100%;padding:12px;
@@ -858,7 +860,6 @@
       <!-- v140: 고른 뒤 지도로 건너가는 단추. 폰에서 무엇이든 골라야 나타난다. -->
       <button id="hmShowMapBtn" style="display:none" data-i18n="showMapBtn">지도 보기 →</button>
 
-      <button id="tabListBtn" data-i18n="tabListBtn">무형유산 목록 보기 →</button>
       <div id="count">표시 중</div>
       <div id="searchFix" style="display:none"></div>
     </aside>
@@ -869,6 +870,9 @@
 
   <div id="view-list">
     <button id="tabMapBtn" data-i18n="backToMap">← 지도로 돌아가기</button>
+    <div style="font-size:13px;color:var(--muted);margin:12px 0 16px;line-height:1.6;" data-i18n-html="intanListDesc">
+      무형유산은 춤·소리·놀이·솜씨라 <b>어느 한 곳에 점을 찍을 수 없어요.</b> 그래서 여기에 글로 모아 두었습니다.<br>해마다 그 자리에서 열리는 축제가 있거나 전수교육관이 있는 <b>23가지</b>는 지도에서도 볼 수 있어요.
+    </div>
     <div class="ilist-controls">
       <input type="text" id="ilistSearch" data-i18n-ph="ilistSearchPh" placeholder="무형유산 이름으로 검색">
       <select id="ilistRegion"><option value="" data-i18n="allRegions">전체 지역</option></select>
@@ -1134,7 +1138,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v148 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v149 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1380,7 +1384,9 @@ const I18N = {
     allRegions: '전체 지역',
     allDistricts: '전체 시/군/구',
     catTitle: '지정종목',
-    tabListBtn: '무형유산 목록 보기 →',
+    intanGo: '가서 볼 수 있는 곳',
+    intanListRow: '목록으로 보기',
+    intanListDesc: '무형유산은 춤·소리·놀이·솜씨라 <b>어느 한 곳에 점을 찍을 수 없어요.</b> 그래서 여기에 글로 모아 두었습니다.<br>해마다 그 자리에서 열리는 축제가 있거나 전수교육관이 있는 <b>23가지</b>는 지도에서도 볼 수 있어요.',
     showMapBtn: '지도 보기 →',
     allInGroup: '전부',
     natPickHint: '아래에서 동물·식물·지질·지형·천연보호구역을 골라 주세요.',
@@ -1494,7 +1500,9 @@ const I18N = {
     allRegions: 'All Regions',
     allDistricts: 'All Districts',
     catTitle: 'Designation Type',
-    tabListBtn: 'View Intangible Heritage List →',
+    intanGo: 'Places you can visit',
+    intanListRow: 'See the full list',
+    intanListDesc: 'Intangible heritage is dance, song, play and craft, so <b>it cannot be pinned to one spot.</b> It is gathered here as text.<br><b>23</b> of them have a yearly festival or a training centre, so they also appear on the map.',
     showMapBtn: 'Show map →',
     allInGroup: 'All',
     natPickHint: 'Pick animals, plants, geology or reserves below.',
@@ -1608,7 +1616,9 @@ const I18N = {
     allRegions: '全部地区',
     allDistricts: '全部市/郡/区',
     catTitle: '指定类型',
-    tabListBtn: '查看非物质遗产列表 →',
+    intanGo: '可以前往观看的地方',
+    intanListRow: '查看完整列表',
+    intanListDesc: '非物质遗产是舞蹈、歌声、游艺与手艺，<b>无法标在某一个地点上。</b>因此在此以文字汇总。<br>其中<b>23项</b>有每年固定举办的活动或传承教育馆，也能在地图上看到。',
     showMapBtn: '查看地图 →',
     allInGroup: '全部',
     natPickHint: '请在下方选择动物、植物、地质地形或天然保护区。',
@@ -1722,7 +1732,9 @@ const I18N = {
     allRegions: '全地域',
     allDistricts: '全市/郡/区',
     catTitle: '指定種目',
-    tabListBtn: '無形遺産リストを見る →',
+    intanGo: '行って見られる場所',
+    intanListRow: '一覧で見る',
+    intanListDesc: '無形遺産は踊り・歌・遊び・技なので、<b>一つの地点に印をつけられません。</b>そのためここに文章でまとめました。<br>毎年その場所で行われる祭りや伝授教育館がある<b>23件</b>は地図でも見られます。',
     showMapBtn: '地図を見る →',
     allInGroup: 'すべて',
     natPickHint: '下から動物・植物・地質地形・天然保護区域を選んでください。',
@@ -3442,13 +3454,21 @@ function populateFilters(){
     const present = groupCats.filter(c => cats.includes(c));
     if(present.length === 0) return;
     const groupTotal = present.reduce((sum,c) => sum + uniqCount(d=>d.c===c), 0);
+    /* v149: 무형유산만 셈이 다르다.
+       무형유산은 모두 833가지인데 지도에 점을 찍을 수 있는 것은 23가지뿐이다.
+       춤·소리·솜씨는 「어디에 있다」고 할 수가 없어 원래 자료에 좌표가 없고,
+       해마다 그 자리에서 하는 축제나 전수교육관이 있는 것만 자리를 빌려 찍었다.
+       그래서 묶음 머리에는 참값 833을 적고, 안에서 23과 810으로 나눠 보여 준다.
+       23 + 810 = 833 으로 셈이 맞아야 보는 사람이 헷갈리지 않는다. */
+    const isIntan = (groupName === '무형유산' && typeof INTANGIBLE_DATA !== 'undefined');
+    const headTotal = isIntan ? INTANGIBLE_DATA.length : groupTotal;
 
     const heading = document.createElement('div');
     heading.className = 'group-heading';
     heading.style.cssText = 'font-weight:700;font-size:13.5px;margin:8px 0;color:var(--navy);display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;background:#faf8f4;';
     heading.innerHTML = `
       <span class="group-swatch" style="background:${GROUP_COLORS[groupName]||'#555'}"></span>
-      <span class="group-label" style="flex:1;cursor:pointer;"><span class="i18n-cat" data-cat="${groupName}">${catLabel(groupName)}</span> <span style="color:#999;font-weight:500;">(${groupTotal.toLocaleString()})</span></span>
+      <span class="group-label" style="flex:1;cursor:pointer;"><span class="i18n-cat" data-cat="${groupName}">${catLabel(groupName)}</span> <span style="color:#999;font-weight:500;">(${headTotal.toLocaleString()})</span></span>
       <span class="group-arrow" style="cursor:pointer;font-size:11px;color:#999;transition:transform .2s;">▶</span>
     `;
     catList.appendChild(heading);
@@ -3472,8 +3492,9 @@ function populateFilters(){
          이름을 바꾸지 않았다. 자리만 묶음 줄에서 펼친 칸 맨 위로 옮긴 것이다. */
     const allLabel = document.createElement('label');
     allLabel.style.cssText = 'padding-left:10px;font-weight:600;';
+    const allKey = isIntan ? 'intanGo' : 'allInGroup';
     allLabel.innerHTML = `<input type="checkbox" class="groupChk" data-group="${groupName}"> `
-      + `<span data-i18n="allInGroup">${escapeHtml(hmT('allInGroup'))}</span> `
+      + `<span data-i18n="${allKey}">${escapeHtml(hmT(allKey))}</span> `
       + `<span style="color:#999;font-weight:500">(${groupTotal.toLocaleString()})</span>`;
     subWrap.appendChild(allLabel);
 
@@ -3595,6 +3616,17 @@ function populateFilters(){
         };
       }
     });
+    /* v149: 점을 못 찍는 810가지로 건너가는 줄. 묶음 안에 두어야
+       「지도 23 · 목록 810」이 한자리에서 보인다. */
+    if(isIntan){
+      const rest = INTANGIBLE_DATA.length - groupTotal;
+      const row = document.createElement('div');
+      row.className = 'intan-list-row';
+      row.innerHTML = '📜 <span data-i18n="intanListRow">' + escapeHtml(hmT('intanListRow')) + '</span>'
+        + ' <span style="color:#999;font-weight:500">(' + rest.toLocaleString() + ')</span> →';
+      row.addEventListener('click', function(){ window.hmOpenIntangibleList(); });
+      subWrap.appendChild(row);
+    }
     catList.appendChild(subWrap);
 
     const arrow = heading.querySelector('.group-arrow');
@@ -4511,10 +4543,13 @@ document.getElementById('tabMapBtn').addEventListener('click', () => {
 document.getElementById('hmShowMapBtn').addEventListener('click', () => {
   hmResizeKeepingView(hmCollapseAside);
 });
-document.getElementById('tabListBtn').addEventListener('click', () => {
+/* v149: 「무형유산 목록 보기」 단추를 왼쪽 창 맨 아래에서 없애고,
+   무형유산 묶음 안의 「목록으로 보기」 줄로 옮겼다. 여는 일은 같다. */
+window.hmOpenIntangibleList = function(){
   document.getElementById('view-map').style.display='none';
+  document.getElementById('view-species').style.display='none';
   document.getElementById('view-list').style.display='block';
-});
+};
 
 /* v144: 찾는 말(q)을 받도록 고쳤다.
 
