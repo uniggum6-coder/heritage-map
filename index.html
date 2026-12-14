@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v155 (2026-12-14)">
+  <meta name="hm-build" content="v156 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -178,24 +178,23 @@
   .popup-fest-i a{color:#1f6f6b;font-weight:600;text-decoration:none;border-bottom:1px solid #bcd6d4;}
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
   .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
-  /* v152: 「이 둘레에 또 뭐가 있나」 */
-  .near-row{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#f1f4f7;border:1px solid #dde4ec;
+  /* v152: 「이 둘레에 또 뭐가 있나」
+     v156: 이름 앞에 hmn- 을 붙였다. 처음에 near-row·near-tick·near-note 로 지었는데
+     「내 주변」 목록이 쓰는 이름과 똑같아, 내 주변 줄에 이 상자 모양이 덧씌워졌다.
+     이름이 겹치면 이렇게 엉뚱한 데가 망가진다. */
+  .hmn-row{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#f1f4f7;border:1px solid #dde4ec;
     font-size:12.5px;font-weight:700;color:#2d5a7a;cursor:pointer;}
-  .near-row:hover{background:#e7edf4;}
-  .near-row-big{cursor:default;font-weight:600;color:#5a6a78;}
-  /* v154: 안쪽에 밀대를 달지 않는다. 창(.leaflet-popup-content)에 이미
-     max-height:320px + overflow-y:auto 가 걸려 있어, 여기 또 달면 밀대가 둘이 된다.
-     축제 창에서도 같은 일이 있었다. */
-  .near-list{min-width:230px;}
-  .near-list-h{font-size:12px;color:#888;margin-bottom:6px;font-weight:700;}
-  .near-pick{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;cursor:pointer;}
-  .near-pick:hover{background:#f6f8fa;}
-  .near-pick-n{flex:1;font-size:13px;font-weight:600;color:#23323c;}
-  .near-pick-c{font-size:11px;font-weight:500;color:#9aa4ab;}
-  .near-pick-d{flex:none;font-size:12px;color:#6b8ba3;font-weight:700;}
-  .near-tick{color:#1f6f6b;font-weight:800;margin-right:4px;}
-  .near-note{font-size:11.5px;color:#8a8a84;padding:5px 2px;line-height:1.5;}
-  .near-back{margin-top:8px;font-size:12px;color:var(--teal,#1f6f6b);font-weight:700;cursor:pointer;}
+  .hmn-row:hover{background:#e7edf4;}
+  .hmn-list{min-width:230px;}
+  .hmn-h{font-size:12px;color:#888;margin-bottom:6px;font-weight:700;}
+  .hmn-pick{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;cursor:pointer;}
+  .hmn-pick:hover{background:#f6f8fa;}
+  .hmn-n{flex:1;font-size:13px;font-weight:600;color:#23323c;}
+  .hmn-c{font-size:11px;font-weight:500;color:#9aa4ab;}
+  .hmn-d{flex:none;font-size:12px;color:#6b8ba3;font-weight:700;}
+  .hmn-tick{color:#1f6f6b;font-weight:800;margin-right:4px;}
+  .hmn-note{font-size:11.5px;color:#8a8a84;padding:5px 2px;line-height:1.5;}
+  .hmn-back{margin-top:8px;font-size:12px;color:var(--teal,#1f6f6b);font-weight:700;cursor:pointer;}
   /* v151: 관람 안내 칸 */
   .vis-box{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#faf7f1;border:1px solid #e8e0d2;}
   .vis-i{font-size:12.5px;line-height:1.7;color:#4a4a44;}
@@ -1165,7 +1164,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v155 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v156 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3008,7 +3007,7 @@ function initMap(){
   map.on('popupopen', function(e){
     try{
       const root = e.popup.getElement();
-      const slot = root && root.querySelector('.near-slot');
+      const slot = root && root.querySelector('.hmn-slot');
       if(slot && !slot.getAttribute('data-done')){
         slot.setAttribute('data-done', '1');
         const hid = slot.getAttribute('data-hid');
@@ -3476,6 +3475,14 @@ function hmNearDistM(la1, lo1, la2, lo2){
           + Math.cos(la1*t)*Math.cos(la2*t)*Math.sin(dl/2)*Math.sin(dl/2);
   return 2 * R * Math.asin(Math.sqrt(x));
 }
+/* 거리 적는 법을 「내 주변」과 똑같이 맞춘다 — 1km 아래는 10m 단위,
+   10km 아래는 소수 한 자리, 그 위는 정수 km.
+   같은 일을 하는 hmFmtDist 가 다른 <script> 덩어리에 있어 여기서는 못 부른다. */
+function hmnFmtDist(mtr){
+  if(mtr < 1000) return Math.round(mtr / 10) * 10 + 'm';
+  if(mtr < 10000) return (Math.round(mtr / 100) / 10).toFixed(1) + 'km';
+  return Math.round(mtr / 1000) + 'km';
+}
 function hmNearbyOf(hid){
   if(!hmNearIdx || hmNearIdxN !== Object.keys(markerByHid).length) hmBuildNearIdx();   // 점이 늘었으면 다시 짠다
   const me = markerByHid[hid];
@@ -3506,7 +3513,7 @@ function hmNearbyRow(d, hid){
      없으니 고장 난 줄 알게 된다. 목록은 밀어서 보면 그만이고,
      한 건물에 모여 있다는 사실 자체가 알 만한 것이다. */
   const key = (list.length > HM_NEAR_MAX) ? 'nearbyMany' : 'nearbyRow';
-  return '<div class="near-row" onclick="window.hmShowNearby(\'' + hid + '\')">👣 '
+  return '<div class="hmn-row" onclick="window.hmShowNearby(\'' + hid + '\')">👣 '
     + escapeHtml(hmT(key).replace('{n}', list.length)) + ' →</div>';
 }
 window.hmShowNearby = function(hid){
@@ -3515,21 +3522,21 @@ window.hmShowNearby = function(hid){
   const d = me._d, list = hmNearbyOf(hid);
   const visited = window.visitedIds || new Set();
   const rows = list.slice(0, HM_NEAR_SHOW).map(function(x){
-    const tick = visited.has(x.hid) ? '<span class="near-tick">✓</span>' : '';
-    return '<div class="near-pick" onclick="window.hmOpenHeritage(\'' + x.hid + '\')">'
-      + '<span class="near-pick-n">' + tick + escapeHtml(hmName(x.d))
-      + ' <span class="near-pick-c">' + escapeHtml(catLabel(x.d.c)) + '</span></span>'
-      + '<span class="near-pick-d">' + x.dist + 'm</span></div>';
+    const tick = visited.has(x.hid) ? '<span class="hmn-tick">✓</span>' : '';
+    return '<div class="hmn-pick" onclick="window.hmOpenHeritage(\'' + x.hid + '\')">'
+      + '<span class="hmn-n">' + tick + escapeHtml(hmName(x.d))
+      + ' <span class="hmn-c">' + escapeHtml(catLabel(x.d.c)) + '</span></span>'
+      + '<span class="hmn-d">' + hmnFmtDist(x.dist) + '</span></div>';
   }).join('');
-  const back = '<div class="near-back" onclick="window.hmOpenHeritage(\'' + hid + '\')">'
+  const back = '<div class="hmn-back" onclick="window.hmOpenHeritage(\'' + hid + '\')">'
     + escapeHtml(hmT('nearbyBack')) + '</div>';
   /* 아주 많은 곳(박물관·큰 절)은 왜 많은지 한 줄 알려 준다. 줄은 100개까지만
      그린다. 수백 줄을 다 그리면 창 여는 것이 눈에 띄게 느려진다. */
   const hint = (list.length > HM_NEAR_MAX)
-    ? '<div class="near-note">' + escapeHtml(hmT('nearbyNote')) + '</div>' : '';
+    ? '<div class="hmn-note">' + escapeHtml(hmT('nearbyNote')) + '</div>' : '';
   const more = (list.length > HM_NEAR_SHOW)
-    ? '<div class="near-note">' + escapeHtml(hmT('nearbyMore').replace('{n}', list.length - HM_NEAR_SHOW)) + '</div>' : '';
-  const html = '<div class="near-list"><div class="near-list-h">'
+    ? '<div class="hmn-note">' + escapeHtml(hmT('nearbyMore').replace('{n}', list.length - HM_NEAR_SHOW)) + '</div>' : '';
+  const html = '<div class="hmn-list"><div class="hmn-h">'
     + escapeHtml(hmT('nearbyTitle').replace('{n}', list.length)) + '</div>' + hint + rows + more + back + '</div>';
   try{ map.closePopup(); }catch(e){}
   L.popup({ maxWidth: 280 }).setLatLng([d.la, d.lo]).setContent(html).openOn(map);
@@ -3570,7 +3577,7 @@ function buildPopup(d, hid, visited, fromList){
     ${hmSpeciesLink(d)}
     ${hmVisitBlock(d)}
     ${festBlock}
-    <div class="near-slot" data-hid="${escapeHtml(hid||'')}"></div>
+    <div class="hmn-slot" data-hid="${escapeHtml(hid||'')}"></div>
     <div class="popup-btn-row">
       ${verifyBtn}
       <a class="popup-map-btn" href="${kakaoUrl}" target="_blank" rel="noopener">${escapeHtml(hmT('kakaoBtn'))}</a>
