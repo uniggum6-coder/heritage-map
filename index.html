@@ -4247,7 +4247,13 @@ function updateCount(n){
     const extra = (typeof hmWhsSea !== 'undefined' && hmWhsSea) ? hmWhsSea.getLayers().length : 0;
     const tot = n + extra;   // 갯벌 6점은 우리 자료에 없어 따로 더해 준다
     const e0 = document.getElementById('count');
-    if(e0) e0.textContent = (tot === 0) ? hmT('whsHint') : (tot.toLocaleString() + hmT('countSuffix'));
+    /* 0건일 때 「고르세요」는 아직 아무것도 안 고른 사람한테만 할 말이다.
+       찾는 말을 쳤는데 못 찾은 것이라면 「0건」이라고 해야 맞다. */
+    const sb0 = document.getElementById('searchBox');
+    const rg0 = document.getElementById('regionSelect');
+    const asked = (sb0 && sb0.value.trim() !== '') || (rg0 && rg0.value !== '');
+    if(e0) e0.textContent = (tot === 0 && !asked) ? hmT('whsHint')
+                                                 : (tot.toLocaleString() + hmT('countSuffix'));
     return;
   }
   // 처음에는 아무 분류도 체크돼 있지 않다. 그때 "0건"만 뜨면 고장난 것처럼 보이므로
@@ -4737,7 +4743,12 @@ function applyFilters(){
            지정종목·축제·내 발자취를 보지 않고, 세계유산에 든 곳만 남긴다.
            (발자취까지 끼워 주면 세계유산지도에 엉뚱한 점이 섞인다) */
         if(hmWhsMode){
-          if(!hmWhsVisible(d)) continue;
+          /* v157: 국가유산지도와 같은 규칙. 아무것도 안 고른 채 찾는 말이나
+             지역을 넣었으면, 고르라고 막지 말고 세계유산 250곳 전체에서 찾아 준다.
+             (「종묘대제」를 쳤는데 점이 하나도 안 뜨면 고장 난 줄 안다) */
+          const whsAll = (hmWhsPick.size === 0) && (!!q || !!region || !!subRegion);
+          if(whsAll){ if(!hmWhsKeys(d).length) continue; }
+          else if(!hmWhsVisible(d)) continue;
           if(useRegion){
             if(region && d.r !== region) continue;
             if(subRegion && d.s !== subRegion) continue;
