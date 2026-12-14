@@ -3763,24 +3763,44 @@ function hmWfnBuild(){
   }
 }
 function hmWfnOf(d){
-  if(!HM_WHS_ON || typeof WHS_KW === 'undefined' || !d) return [];
+  if(!d) return [];
   const ks = hmWhsKeys(d);
   if(!ks.length) return [];
+  return hmWfnAt(d.la, d.lo, ks, d.n, d.s);
+}
+/* 자리(위·경도)와 세계유산 열쇠만 가지고 둘레 축제를 찾는다.
+   갯벌 6곳은 국가유산이 아니라 우리 점 목록에 없어서 이 길로 찾는다. */
+function hmWfnAt(la, lo, ks, selfN, selfS){
+  if(!HM_WHS_ON || typeof WHS_KW === 'undefined' || !ks || !ks.length) return [];
   if(!hmWfnSrc) hmWfnBuild();
-  let words = [];
-  ks.forEach(function(k){ words = words.concat(WHS_KW[k] || []); });
-  words = words.concat(WHS_KW_ANY);
+  const d = {la:la, lo:lo, n:selfN||'', s:selfS||''};
+  /* 두 겹으로 거른다 —
+       가까운 겹  1km 안 + 넓은 말(WHS_KW) 또는 「세계유산·유네스코」
+       먼   겹  30km 안 + 그 유산의 고유 이름(WHS_KW_FAR)만
+     먼 겹이 있어야 궁중문화축전(창덕궁에서 1.1km), 신라문화제(2.4km),
+     화순 고인돌 가을꽃 축제(10.6km), 조선왕릉축전(29.6km)이 붙는다.
+     먼 겹에서 「세계유산」 같은 두루뭉술한 말을 받으면 청계광장 행사가
+     종묘에 붙으므로, 거기서는 고유 이름만 본다. */
+  let near = [], far = [];
+  ks.forEach(function(k){
+    near = near.concat(WHS_KW[k] || []);
+    far  = far.concat((typeof WHS_KW_FAR !== 'undefined' && WHS_KW_FAR[k]) || []);
+  });
+  near = near.concat(WHS_KW_ANY);
+  const farM = (typeof WHS_FAR_M !== 'undefined') ? WHS_FAR_M : 30000;
+  const hit = function(hay, ws){ for(let i=0;i<ws.length;i++) if(hay.indexOf(ws[i]) > -1) return true; return false; };
   const got = {};
   for(let i=0;i<hmWfnSrc.length;i++){
     const x = hmWfnSrc[i];
     if(x.d.n === d.n && (x.d.s||'') === (d.s||'')) continue;   // 제 것은 「여기서」 칸에 이미 있다
     const m = hmNearDistM(d.la, d.lo, x.d.la, x.d.lo);
-    if(m > HM_WFN_R) continue;
+    if(m > farM) continue;
     for(let j=0;j<x.f.length;j++){
       const ff = x.f[j];
-      const hay = (ff.n||'') + ' ' + (ff.d||'');
-      let ok = false;
-      for(let w=0;w<words.length;w++){ if(hay.indexOf(words[w]) > -1){ ok = true; break; } }
+      /* 축제가 달린 유산 이름도 함께 본다. 안동국제탈춤페스티벌은 이름에
+         하회가 없지만 「하회별신굿탈놀이」에 달려 있어 하회마을 것이 맞다. */
+      const hay = (ff.n||'') + ' ' + (ff.d||'') + ' ' + (x.d.n||'');
+      const ok = (m <= HM_WFN_R && hit(hay, near)) || hit(hay, far);
       if(!ok) continue;
       if(!got[ff.n] || got[ff.n].m > m) got[ff.n] = {m:Math.round(m), hid:x.hid, mon:ff.m};
     }
@@ -3788,9 +3808,9 @@ function hmWfnOf(d){
   return Object.keys(got).map(function(n){ return {n:n, m:got[n].m, hid:got[n].hid, mon:got[n].mon}; })
          .sort(function(a,b){ return a.m - b.m; });
 }
-function hmWfnHtml(d){
-  const list = hmWfnOf(d);
-  if(!list.length) return '';
+function hmWfnHtml(d){ return hmWfnBox(hmWfnOf(d)); }
+function hmWfnBox(list){
+  if(!list || !list.length) return '';
   return '<div class="popup-fest wfn-box"><div class="popup-fest-h">'
     + escapeHtml(hmT('whsFestNear')) + '</div>'
     + list.map(function(x){
@@ -3994,6 +4014,7 @@ function hmWhsShowSea(on){
       +   '<span class="whs-badge-t">\u{1F3DB} ' + escapeHtml(hmT('whsBadge')) + '</span> · '
       +   escapeHtml(hmLang === 'ko' ? '한국의 갯벌' : 'Getbol, Korean Tidal Flats') + ' ›</div>'
       + '<div class="whs-note">' + escapeHtml(hmT('whsSeaNote')) + '</div>'
+      + hmWfnBox(hmWfnAt(sp.la, sp.lo, ['getbol'], '', ''))
       + '</div>');
     m.bindTooltip('<div class="tip-cat">' + escapeHtml(hmT('whsNat')) + '</div><div class="tip-name">'
       + escapeHtml(hmLang === 'ko' ? sp.ko : sp.en) + '</div>',
