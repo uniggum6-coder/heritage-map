@@ -83,6 +83,9 @@
              font-size:12.5px;color:#473c78;font-weight:600;cursor:pointer;line-height:1.45;}
   .whs-badge:hover{background:#eae4f7;}
   .whs-badge-t{font-weight:700;}
+  .wfn-box{background:#fdf6ee;border-color:#ecd9c2;}
+  .wfn-i{cursor:pointer;}
+  .wfn-i:hover .popup-fest-n{text-decoration:underline;}
   /* 세계유산지도의 왼쪽 칸 */
   .whs-topchk{display:flex;flex-direction:column;gap:4px;margin:2px 0 10px;font-size:13px;}
   .whs-topchk label{display:flex;align-items:center;gap:7px;cursor:pointer;}
@@ -1491,6 +1494,7 @@ const I18N = {
     whsHint: '보고 싶은 세계유산을 고르세요',
     whsCount: '세계유산 {n}건',
     whsBack: '← 세계유산 고르기로',
+    whsFestNear: '이 둘레에서 열리는 축제',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
@@ -1634,6 +1638,7 @@ const I18N = {
     whsHint: 'Choose a World Heritage property',
     whsCount: '{n} properties',
     whsBack: '← Back to World Heritage',
+    whsFestNear: 'Festivals nearby',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
@@ -1777,6 +1782,7 @@ const I18N = {
     whsHint: '请选择要查看的世界遗产',
     whsCount: '世界遗产 {n}项',
     whsBack: '← 返回世界遗产',
+    whsFestNear: '周边举办的节庆',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
@@ -1920,6 +1926,7 @@ const I18N = {
     whsHint: '見たい世界遺産を選んでください',
     whsCount: '世界遺産 {n}件',
     whsBack: '← 世界遺産にもどる',
+    whsFestNear: 'この周りで開かれる祭り',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
@@ -3126,6 +3133,13 @@ function initMap(){
   map.on('popupopen', function(e){
     try{
       const root = e.popup.getElement();
+      const wf = root && root.querySelector('.wfn-slot');
+      if(wf && !wf.getAttribute('data-done')){
+        wf.setAttribute('data-done', '1');
+        const wh = wf.getAttribute('data-hid');
+        const wm = wh && markerByHid[wh];
+        if(wm && wm._d) wf.innerHTML = hmWfnHtml(wm._d);
+      }
       const slot = root && root.querySelector('.hmn-slot');
       if(slot && !slot.getAttribute('data-done')){
         slot.setAttribute('data-done', '1');
@@ -3723,6 +3737,69 @@ function hmWhsBadge(d){
   return out;
 }
 
+/* ── 둘레에서 열리는 축제 (v157) ─────────────────────────────
+   세계유산 점에만 붙는다. 1km 안에서 열리고, 이야기가 닿는 축제만 고른다.
+
+   왜 「이야기가 닿는」인가 — 거리만 보면 종묘·창덕궁 둘레에 「쿠키런 콜라보
+   특별전」, 「D.FESTA 거리공연축제」 같은 도심 행사가 열여섯 가지씩 걸려든다.
+   가깝기만 하고 유산과는 아무 상관이 없다. 그래서 WHS_KW 의 말이 축제 이름이나
+   설명에 든 것만 남긴다. 그렇게 250곳 가운데 37곳에 63줄이 붙는다.
+
+   셈은 창을 열 때 한다. 창은 유산 1만 4천 개 몫이 미리 만들어지므로
+   여기서 거리를 재면 앱이 뜨다 멎는다. (둘레 찾기에서 겪은 그대로다) */
+const HM_WFN_R = 1000;
+let hmWfnSrc = null;    // 축제가 달린 유산 목록. 한 번만 모은다.
+function hmWfnBuild(){
+  hmWfnSrc = [];
+  if(typeof FEST_DATA === 'undefined') return;
+  for(let i=0;i<allMarkers.length;i++){
+    const d = allMarkers[i]._d;
+    const f = hmFest(d);
+    if(f) hmWfnSrc.push({d:d, hid:allMarkers[i]._hid, f:f});
+  }
+}
+function hmWfnOf(d){
+  if(!HM_WHS_ON || typeof WHS_KW === 'undefined' || !d) return [];
+  const ks = hmWhsKeys(d);
+  if(!ks.length) return [];
+  if(!hmWfnSrc) hmWfnBuild();
+  let words = [];
+  ks.forEach(function(k){ words = words.concat(WHS_KW[k] || []); });
+  words = words.concat(WHS_KW_ANY);
+  const got = {};
+  for(let i=0;i<hmWfnSrc.length;i++){
+    const x = hmWfnSrc[i];
+    if(x.d.n === d.n && (x.d.s||'') === (d.s||'')) continue;   // 제 것은 「여기서」 칸에 이미 있다
+    const m = hmNearDistM(d.la, d.lo, x.d.la, x.d.lo);
+    if(m > HM_WFN_R) continue;
+    for(let j=0;j<x.f.length;j++){
+      const ff = x.f[j];
+      const hay = (ff.n||'') + ' ' + (ff.d||'');
+      let ok = false;
+      for(let w=0;w<words.length;w++){ if(hay.indexOf(words[w]) > -1){ ok = true; break; } }
+      if(!ok) continue;
+      if(!got[ff.n] || got[ff.n].m > m) got[ff.n] = {m:Math.round(m), hid:x.hid, mon:ff.m};
+    }
+  }
+  return Object.keys(got).map(function(n){ return {n:n, m:got[n].m, hid:got[n].hid, mon:got[n].mon}; })
+         .sort(function(a,b){ return a.m - b.m; });
+}
+function hmWfnHtml(d){
+  const list = hmWfnOf(d);
+  if(!list.length) return '';
+  return '<div class="popup-fest wfn-box"><div class="popup-fest-h">'
+    + escapeHtml(hmT('whsFestNear')) + '</div>'
+    + list.map(function(x){
+        const when = (typeof hmFestWhen === 'function' && x.mon) ? hmFestWhen(x.mon) : '';
+        return '<div class="popup-fest-i wfn-i" onclick="window.hmOpenHeritage&&window.hmOpenHeritage(\''
+             + String(x.hid).replace(/'/g, "\\'") + '\')">'
+             + '<span class="popup-fest-n">' + escapeHtml(x.n) + '</span>'
+             + '<span class="popup-fest-w"> \u00B7 ' + escapeHtml(hmnFmtDist(x.m)) + (when ? ' \u00B7 ' + escapeHtml(when) : '') + '</span>'
+             + '</div>';
+      }).join('')
+    + '</div>';
+}
+
 /* 세계유산마다 딸린 유산 이름을 한 번만 모아 둔다. */
 function hmWhsBuildIdx(){
   hmWhsIdx = {};
@@ -4021,6 +4098,7 @@ function buildPopup(d, hid, visited, fromList){
     ${hmSpeciesLink(d)}
     ${hmVisitBlock(d)}
     ${festBlock}
+    <div class="wfn-slot" data-hid="${escapeHtml(hid||'')}"></div>
     <div class="hmn-slot" data-hid="${escapeHtml(hid||'')}"></div>
     <div class="popup-btn-row">
       ${verifyBtn}
