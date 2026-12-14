@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v152 (2026-12-14)">
+  <meta name="hm-build" content="v153 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -169,8 +169,11 @@
   /* 자리가 대략일 때 주소 밑에 붙는 한 줄 */
   .popup-vague{font-size:12px;line-height:1.45;color:#b4681a;font-weight:500;margin-top:4px;}
   /* 이 유산에서 열리는 축제 — 설명 아래에 옅은 줄을 긋고 붙인다 */
-  .popup-fest{margin-top:10px;padding-top:9px;border-top:1px solid #ece9e2;}
-  .popup-fest-h{font-size:11px;color:#8a8a84;margin-bottom:4px;}
+  /* v153: 축제 칸을 단추 위로 올렸다(설명이 길면 맨 아래 홈페이지 단추를
+     한참 밀어 내려야 보였다). 올라온 김에 관람 안내·둘레 칸과 모양을 맞춘다. */
+  .popup-fest{margin:8px 0 2px;padding:8px 10px;border-radius:8px;
+    background:#fdf6ee;border:1px solid #efdfca;}
+  .popup-fest-h{font-size:11px;color:#8a7a62;margin-bottom:4px;}
   .popup-fest-i{font-size:12.5px;line-height:1.55;}
   .popup-fest-i a{color:#1f6f6b;font-weight:600;text-decoration:none;border-bottom:1px solid #bcd6d4;}
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
@@ -1158,7 +1161,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v152 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v153 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -3545,6 +3548,7 @@ function buildPopup(d, hid, visited, fromList){
     <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}</div>
     ${hmSpeciesLink(d)}
     ${hmVisitBlock(d)}
+    ${festBlock}
     <div class="near-slot" data-hid="${escapeHtml(hid||'')}"></div>
     <div class="popup-btn-row">
       ${verifyBtn}
@@ -3553,7 +3557,6 @@ function buildPopup(d, hid, visited, fromList){
     </div>
     ${img}
     <div class="popup-desc">${escapeHtml(d.a||'')}${hmVagueAddr(d) ? '<div class="popup-vague">'+escapeHtml(hmT('vagueAddr'))+'</div>' : ''}${hmDesc(d) ? (hmVagueAddr(d) ? '<div style="margin-top:9px">'+escapeHtml(hmDesc(d))+'</div>' : '<br><br>'+escapeHtml(hmDesc(d))) : ''}</div>
-    ${festBlock}
   </div>`;
 }
 
