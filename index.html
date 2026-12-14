@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v150 (2026-12-14)">
+  <meta name="hm-build" content="v151 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -175,6 +175,12 @@
   .popup-fest-i a{color:#1f6f6b;font-weight:600;text-decoration:none;border-bottom:1px solid #bcd6d4;}
   .popup-fest-n{color:#1f6f6b;font-weight:600;}
   .popup-fest-w{color:#6f6f69;font-size:11.5px;font-weight:400;}
+  /* v151: 관람 안내 칸 */
+  .vis-box{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#faf7f1;border:1px solid #e8e0d2;}
+  .vis-i{font-size:12.5px;line-height:1.7;color:#4a4a44;}
+  .vis-i a{color:#1f6f6b;text-decoration:none;border-bottom:1px solid #bcd6d4;}
+  .vis-no{color:#b5452c;font-weight:600;}
+  .vis-src{font-size:10.5px;color:#9a9a92;margin-top:4px;}
   /* v142: 「종 자체 ↔ 사는 자리」 서로 건너가는 줄 */
   /* 글 속에 묻히지 않게 연한 상자로 감싸고, 긴 설명 위(제목 바로 아래)에 둔다.
      맨 아래에 두었더니 설명을 한참 밀어 내려야 보였다. */
@@ -1138,7 +1144,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v150 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v151 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1242,6 +1248,7 @@ if(typeof INTANGIBLE_FIX_IMG !== "undefined" || typeof INTANGIBLE_FIX_DESC !== "
 <script src="data_fix_desc.js?v=132"></script>
 <script src="data_fix_date.js?v=132"></script>
 <script src="data_festival.js?v=139"></script>
+<script src="data_visit.js?v=151"></script>
 <script>
 // 천연기념물 식물에 국가유산청 공식 세부분야(nc2)를 붙인다.
 // 분류 창에는 쓰지 않는다. 지도에서 점을 눌렀을 때 초록 리본에만 보인다.
@@ -1389,6 +1396,12 @@ const I18N = {
     intanListDesc: '무형유산은 춤·소리·놀이·솜씨라 <b>어느 한 곳에 점을 찍을 수 없어요.</b> 그래서 여기에 글로 모아 두었습니다.<br>해마다 그 자리에서 열리는 축제가 있거나 전수교육관이 있는 <b>23가지</b>는 지도에서도 볼 수 있어요.',
     showMapBtn: '지도 보기 →',
     allInGroup: '전부',
+    visToday: '오늘',
+    visAlways: '상시 개방',
+    visClosedToday: '오늘은 쉬어요',
+    visRest: '쉬는 날',
+    visPark: '주차',
+    visSrc: '한국관광공사 자료 · 가시기 전에 확인하세요',
     natPickHint: '아래에서 동물·식물·지질·지형·천연보호구역을 골라 주세요.',
     alsoSpecies: '이 종(種) 자체도 천연기념물이에요',
     alsoHome: '사는 곳도 천연기념물이에요',
@@ -1505,6 +1518,12 @@ const I18N = {
     intanListDesc: 'Intangible heritage is dance, song, play and craft, so <b>it cannot be pinned to one spot.</b> It is gathered here as text.<br><b>23</b> of them have a yearly festival or a training centre, so they also appear on the map.',
     showMapBtn: 'Show map →',
     allInGroup: 'All',
+    visToday: 'Today',
+    visAlways: 'Always open',
+    visClosedToday: 'Closed today',
+    visRest: 'Closed',
+    visPark: 'Parking',
+    visSrc: 'Korea Tourism Organization data · please check before visiting',
     natPickHint: 'Pick animals, plants, geology or reserves below.',
     alsoSpecies: 'The species itself is also a Natural Monument',
     alsoHome: 'Its habitat is also a Natural Monument',
@@ -1621,6 +1640,12 @@ const I18N = {
     intanListDesc: '非物质遗产是舞蹈、歌声、游艺与手艺，<b>无法标在某一个地点上。</b>因此在此以文字汇总。<br>其中<b>23项</b>有每年固定举办的活动或传承教育馆，也能在地图上看到。',
     showMapBtn: '查看地图 →',
     allInGroup: '全部',
+    visToday: '今天',
+    visAlways: '全天开放',
+    visClosedToday: '今天休息',
+    visRest: '休息日',
+    visPark: '停车',
+    visSrc: '韩国观光公社资料 · 前往前请再确认',
     natPickHint: '请在下方选择动物、植物、地质地形或天然保护区。',
     alsoSpecies: '该物种本身也是天然纪念物',
     alsoHome: '其栖息地也是天然纪念物',
@@ -1737,6 +1762,12 @@ const I18N = {
     intanListDesc: '無形遺産は踊り・歌・遊び・技なので、<b>一つの地点に印をつけられません。</b>そのためここに文章でまとめました。<br>毎年その場所で行われる祭りや伝授教育館がある<b>23件</b>は地図でも見られます。',
     showMapBtn: '地図を見る →',
     allInGroup: 'すべて',
+    visToday: '今日',
+    visAlways: '常時開放',
+    visClosedToday: '本日は休みです',
+    visRest: '休館日',
+    visPark: '駐車',
+    visSrc: '韓国観光公社の資料 · お出かけ前にご確認ください',
     natPickHint: '下から動物・植物・地質地形・天然保護区域を選んでください。',
     alsoSpecies: 'この種そのものも天然記念物です',
     alsoHome: '生息地も天然記念物です',
@@ -3243,6 +3274,95 @@ function initMap(){
   updateCount(MAP_DATA.length);
 }
 
+/* ─────────────────────────────────────────────────────────────
+   관람 안내 — 여는 시간 · 쉬는 날 · 주차 · 전화   (v151, 2026-12-14)
+
+   자료는 data_visit.js (한국관광공사). 1,095곳에만 있다.
+   없는 곳에는 이 칸 자체를 안 만든다. 빈 칸을 보여 주면 「자료가 없나」 싶다.
+
+   왜 「오늘」로 바꿔 보여 주나
+     원문은 철마다 다른 것이 한 덩어리로 들어 있다.
+       [1월~2월/11월~12월]09:00~17:00[3월~5월/9월~10월]09:00~18:00[6월~8월]09:00~18:30
+     그대로 보여 주면 읽기 힘들다. 그래서 오늘이 몇 월인지 보고 한 줄만 고른다.
+     이 덕에 6월이 되면 저절로 18:30 으로 바뀐다. 자료를 다시 받을 일이 없다.
+   읽어 내지 못한 글(「전화 문의 요망」, 「일출 이후~일몰 전까지」, 미사 시간표 따위)은
+   건드리지 않고 그대로 보여 준다. 70개쯤 된다. */
+function hmVisit(d){
+  if(typeof VISIT_INFO === 'undefined' || !d) return null;
+  return VISIT_INFO[d.n + '|' + (d.s || '')] || VISIT_INFO[d.n] || null;
+}
+const HM_ALWAYS_OPEN = /상시\s*개방|24시간|연중\s*개방|제한\s*없/;
+const HM_TIME_RE = /(\d{1,2}):(\d{2})\s*[~∼\-–]\s*(\d{1,2}):(\d{2})/;
+// 「1월~2월/11월~12월」, 「하절기(4월~10월)」에서 달 목록을 뽑는다
+function hmMonthsOf(tag){
+  const out = new Set(); let found = false, m;
+  const re = /(\d{1,2})\s*월\s*[~∼\-–]\s*(\d{1,2})\s*월/g;
+  while((m = re.exec(tag))){
+    found = true; const a = +m[1], b = +m[2];
+    for(let i = 0; i < 12; i++){ const mo = ((a - 1 + i) % 12) + 1; out.add(mo); if(mo === b) break; }
+  }
+  if(!found){ const re2 = /(\d{1,2})\s*월/g; while((m = re2.exec(tag))){ found = true; out.add(+m[1]); } }
+  return found ? out : null;
+}
+function hmVisitToday(txt, month){
+  const t = String(txt || '').replace(/\s+/g, ' ').trim();
+  if(!t) return null;
+  // 달 묶음으로 쪼갠다
+  const re = /\[([^\]]*)\]|(?:^|[\s\-·•])((?:하절기|동절기|[^\s\[\]]{0,6})?\(?\d{1,2}\s*월\s*[~∼\-–]\s*\d{1,2}\s*월\)?)/g;
+  const parts = []; let m, last = 0, lastTag = null;
+  while((m = re.exec(t))){
+    const tag = (m[1] !== undefined ? m[1] : m[2]);
+    if(lastTag !== null) parts.push({ tag: lastTag, body: t.slice(last, m.index) });
+    lastTag = tag; last = re.lastIndex;
+  }
+  if(lastTag !== null) parts.push({ tag: lastTag, body: t.slice(last) });
+  for(const pt of parts){
+    const ms = hmMonthsOf(pt.tag);
+    if(ms && ms.has(month)){
+      const tm = pt.body.match(HM_TIME_RE);
+      if(tm) return { kind:'time', text: tm[1].padStart(2,'0')+':'+tm[2]+'~'+tm[3].padStart(2,'0')+':'+tm[4] };
+      if(HM_ALWAYS_OPEN.test(pt.body)) return { kind:'always' };
+    }
+  }
+  const tm = t.match(HM_TIME_RE);
+  if(tm) return { kind:'time', text: tm[1].padStart(2,'0')+':'+tm[2]+'~'+tm[3].padStart(2,'0')+':'+tm[4] };
+  if(HM_ALWAYS_OPEN.test(t)) return { kind:'always' };
+  return { kind:'raw', text: t };
+}
+// 「매주 화요일」류에서 오늘이 쉬는 날인지 본다. 애매하면 아니라고 본다.
+const HM_DOW = ['일','월','화','수','목','금','토'];
+function hmClosedToday(rest, dow){
+  if(!rest) return false;
+  const t = String(rest);
+  if(!/매주|휴관|휴무|쉬는/.test(t)) return false;
+  return t.indexOf('매주 ' + HM_DOW[dow] + '요일') > -1 || t.indexOf('매주' + HM_DOW[dow] + '요일') > -1;
+}
+function hmVisitBlock(d){
+  const v = hmVisit(d);
+  if(!v) return '';
+  const now = new Date(), month = now.getMonth() + 1, dow = now.getDay();
+  const rows = [];
+  const closed = hmClosedToday(v.r, dow);
+  if(v.u){
+    const r = hmVisitToday(v.u, month);
+    if(closed)                 rows.push('🕘 <b>' + escapeHtml(hmT('visClosedToday')) + '</b>');
+    else if(r.kind === 'time') rows.push('🕘 ' + escapeHtml(hmT('visToday')) + ' <b>' + escapeHtml(r.text) + '</b>');
+    else if(r.kind === 'always') rows.push('🕘 <b>' + escapeHtml(hmT('visAlways')) + '</b>');
+    else                       rows.push('🕘 ' + escapeHtml(r.text));
+  } else if(closed){
+    rows.push('🕘 <b>' + escapeHtml(hmT('visClosedToday')) + '</b>');
+  }
+  if(v.r) rows.push('🚫 ' + escapeHtml(hmT('visRest')) + ' · ' + escapeHtml(v.r));
+  if(v.p){
+    const no = /^\s*(불가|없음)/.test(v.p);
+    rows.push((no ? '🚫 <span class="vis-no">' : '🅿 <span>') + escapeHtml(hmT('visPark')) + ' · ' + escapeHtml(v.p) + '</span>');
+  }
+  if(v.t) rows.push('☎ <a href="tel:' + escapeHtml(String(v.t).replace(/[^0-9+]/g,'')) + '">' + escapeHtml(v.t) + '</a>');
+  if(!rows.length) return '';
+  return '<div class="vis-box">' + rows.map(x => '<div class="vis-i">' + x + '</div>').join('')
+       + '<div class="vis-src">' + escapeHtml(hmT('visSrc')) + '</div></div>';
+}
+
 function buildPopup(d, hid, visited, fromList){
   const img = d.i ? `<div class="popup-img-wrap"><img class="popup-img" loading="eager" fetchpriority="high" decoding="async" src="${escapeHtml(hmImgUrl(d.i))}" onerror="if(!this.dataset.hmFb &amp;&amp; this.src.indexOf('/thumb/')>-1){this.dataset.hmFb='1';this.src=this.src.replace('/thumb/','/');}else{this.parentNode.style.display='none';}"><span class="popup-img-zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/><path d="M10.5 7.5 v6 M7.5 10.5 h6"/></svg></span></div>` : '';
   const kakaoUrl = `https://map.kakao.com/link/to/${encodeURIComponent(d.n)},${d.la},${d.lo}`;
@@ -3276,6 +3396,7 @@ function buildPopup(d, hid, visited, fromList){
     <div class="popup-title">${escapeHtml(hmName(d))}</div>
     <div class="popup-meta">${escapeHtml(hmPlace(d))} · ${escapeHtml(hmDate(d.d))}</div>
     ${hmSpeciesLink(d)}
+    ${hmVisitBlock(d)}
     <div class="popup-btn-row">
       ${verifyBtn}
       <a class="popup-map-btn" href="${kakaoUrl}" target="_blank" rel="noopener">${escapeHtml(hmT('kakaoBtn'))}</a>
