@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v145 (2026-12-13)">
+  <meta name="hm-build" content="v146 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -1134,7 +1134,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v145 (2026-12-13)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v146 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1387,12 +1387,12 @@ const I18N = {
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
-    sfRegion: '지역을 <b>{v}</b>(으)로 바꿨어요.',
+    sfRegion: '<b>{v}</b>에 있어요.',
     sfRegionMany: '여러 지역에 있어서 <b>전체 지역</b>으로 바꿨어요.',
     sfWhere: '{list}에 있어요.',
     sfUnit: '건',
     sfMore: ' 외 {n}곳',
-    sfCat: '지정종목도 <b>{v}</b>(으)로 맞췄어요.',
+    sfCat: '찾은 것은 모두 <b>{v}</b>이에요.',
     pickHint: '왼쪽에서 보고 싶은 유산 종류를 선택하세요',
     backToMap: '← 지도로 돌아가기',
     ilistSearchPh: '무형유산 이름으로 검색',
@@ -1500,12 +1500,12 @@ const I18N = {
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
-    sfRegion: 'Region set to <b>{v}</b>.',
+    sfRegion: 'Found in <b>{v}</b>.',
     sfRegionMany: 'Found in several regions, so region was set to <b>All regions</b>.',
     sfWhere: 'Found in {list}.',
     sfUnit: '',
     sfMore: ' and {n} more',
-    sfCat: 'Designation type set to <b>{v}</b>.',
+    sfCat: 'All results are <b>{v}</b>.',
     pickHint: 'Select a heritage type on the left to begin',
     backToMap: '← Back to Map',
     ilistSearchPh: 'Search intangible heritage by name',
@@ -1613,12 +1613,12 @@ const I18N = {
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
-    sfRegion: '地区已改为<b>{v}</b>。',
+    sfRegion: '位于<b>{v}</b>。',
     sfRegionMany: '分布于多个地区，已改为<b>全部地区</b>。',
     sfWhere: '分布于{list}。',
     sfUnit: '件',
     sfMore: ' 等{n}个地区',
-    sfCat: '指定种类已设为<b>{v}</b>。',
+    sfCat: '搜索结果均为<b>{v}</b>。',
     pickHint: '请在左侧选择要查看的遗产类型',
     backToMap: '← 返回地图',
     ilistSearchPh: '按非物质遗产名称搜索',
@@ -1726,12 +1726,12 @@ const I18N = {
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
-    sfRegion: '地域を<b>{v}</b>に変更しました。',
+    sfRegion: '<b>{v}</b>にあります。',
     sfRegionMany: '複数の地域にあるため<b>すべての地域</b>に変更しました。',
     sfWhere: '{list}にあります。',
     sfUnit: '件',
     sfMore: ' ほか{n}地域',
-    sfCat: '指定種別を<b>{v}</b>に合わせました。',
+    sfCat: '見つかったものはすべて<b>{v}</b>です。',
     pickHint: '左側で表示したい遺産の種類を選んでください',
     backToMap: '← 地図に戻る',
     ilistSearchPh: '無形遺産の名前で検索',
@@ -3859,41 +3859,27 @@ function applyFilters(){
       if(wide.length){
         matched = wide;
         const ds = wide.map(m => m._d);
-        /* 지정종목은 결과가 '한 종목'일 때만 켠다.
-           「불국사」처럼 국보·보물·사적이 섞여 나오면 여섯 종목이 한꺼번에
-           켜지고, 검색어를 지우는 순간 점 수천 개가 쏟아진다. 그래서 종목이
-           여럿이면 체크는 건드리지 않고 이번 검색에만 보여 준다. */
-        const cats = [...new Set(ds.map(d => d.c))];
-        let catChanged = false;
-        if(cats.length === 1){
-          const nats = new Set(ds.filter(d => d.c === '천연기념물').map(d => d.nc));
-          const groups = new Set();
-          document.querySelectorAll('.catChk').forEach(c => {
-            if(c.value === cats[0] && !c.checked){ c.checked = true; catChanged = true; }
-            if(c.checked) groups.add(c.dataset.group);
-          });
-          document.querySelectorAll('.natChk').forEach(c => {
-            if(nats.has(c.value) && !c.checked){ c.checked = true; catChanged = true; }
-          });
-          groups.forEach(gname => { try{ syncGroupCheckboxState(gname); }catch(e){} });
-        }
+        /* v146: 지정종목 체크는 이제 건드리지 않는다.
 
-        // 지역을 결과에 맞춘다. 여러 곳이면 '전체 지역'으로 비운다.
+           예전에는 결과가 한 종목이면 그 종목(과 그 세부)을 저절로 켰다.
+           그런데 「천연기념물」이라고 찾으면 천연기념물과 지질·지형이 제멋대로
+           켜지고, 찾는 말을 지워도 그대로 남았다. 고르는 일은 보는 사람 몫이다.
+           찾은 결과는 어차피 이번 찾기 동안 다 보여 주니, 켜 줄 까닭이 없다.
+           대신 「이 결과는 천연기념물이에요」라고 알려만 준다. */
+        const cats = [...new Set(ds.map(d => d.c))];
+        const catChanged = (cats.length === 1);
+
+        /* v146: 지역 칸도 건드리지 않는다.
+
+           예전에는 결과가 한 지역이면 지역 칸을 그리로 바꿔 놓았다. 그런데
+           찾는 말을 지우면 그 지역이 그대로 남아, 켜 둔 갈래가 0건이 되었다.
+           보는 사람이 고른 것을 말없이 바꾸지 않는다. 어디에 있는지는 글로만
+           알려 준다. (「불국사」는 경주 16건 + 서울 강남의 다른 불국사 1건이다) */
         const regs = [...new Set(ds.map(d => d.r).filter(Boolean))];
-        const rgEl = document.getElementById('regionSelect');
-        const sgEl = document.getElementById('subRegionSelect');
         let regNote = '';
-        if(regs.length === 1 && rgEl.value !== regs[0]){
-          rgEl.value = regs[0];
-          populateSubRegions(regs[0]);
-          const subs = [...new Set(ds.map(d => d.s).filter(Boolean))];
-          if(subs.length === 1) sgEl.value = subs[0];
+        if(regs.length === 1){
           regNote = hmT('sfRegion').replace('{v}', (typeof hmRegion === 'function' ? hmRegion(regs[0]) : regs[0]));
         }else if(regs.length > 1){
-          /* 여러 지역에 흩어져 있으면 한 곳으로 몰 수 없다. 대신 어디에 몇 건인지
-             적어 준다. 「전체 지역」만 보여 주면 어디 있는지를 모른다.
-             (「불국사」는 경주 16건 + 서울 강남 일원동의 다른 불국사 1건이다) */
-          if(rgEl.value !== ''){ rgEl.value = ''; populateSubRegions(''); }
           const cnt = {};
           ds.forEach(d => { if(d.r) cnt[d.r] = (cnt[d.r] || 0) + 1; });
           const top = Object.entries(cnt).sort((a,b) => b[1] - a[1]);
@@ -3901,9 +3887,6 @@ function applyFilters(){
             '<b>' + (typeof hmRegion === 'function' ? hmRegion(r) : r) + '</b> ' + n + hmT('sfUnit')).join(', ');
           const rest = top.length > 3 ? hmT('sfMore').replace('{n}', top.length - 3) : '';
           regNote = hmT('sfWhere').replace('{list}', show + rest);
-        }else if(rgEl.value !== '' && regs.length === 1){
-          const subs = [...new Set(ds.map(d => d.s).filter(Boolean))];
-          if(subs.length === 1 && sgEl.value !== subs[0]) sgEl.value = subs[0];
         }
         const catNote = catChanged ? hmT('sfCat').replace('{v}', (typeof hmCatName === 'function' ? hmCatName(cats[0]) : cats[0])) : '';
         const bits = [regNote, catNote].filter(Boolean).join(' ');
