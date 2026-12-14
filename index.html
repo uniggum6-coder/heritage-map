@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v153 (2026-12-14)">
+  <meta name="hm-build" content="v155 (2026-12-14)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -183,7 +183,10 @@
     font-size:12.5px;font-weight:700;color:#2d5a7a;cursor:pointer;}
   .near-row:hover{background:#e7edf4;}
   .near-row-big{cursor:default;font-weight:600;color:#5a6a78;}
-  .near-list{max-height:340px;overflow-y:auto;min-width:230px;}
+  /* v154: 안쪽에 밀대를 달지 않는다. 창(.leaflet-popup-content)에 이미
+     max-height:320px + overflow-y:auto 가 걸려 있어, 여기 또 달면 밀대가 둘이 된다.
+     축제 창에서도 같은 일이 있었다. */
+  .near-list{min-width:230px;}
   .near-list-h{font-size:12px;color:#888;margin-bottom:6px;font-weight:700;}
   .near-pick{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;cursor:pointer;}
   .near-pick:hover{background:#f6f8fa;}
@@ -191,6 +194,7 @@
   .near-pick-c{font-size:11px;font-weight:500;color:#9aa4ab;}
   .near-pick-d{flex:none;font-size:12px;color:#6b8ba3;font-weight:700;}
   .near-tick{color:#1f6f6b;font-weight:800;margin-right:4px;}
+  .near-note{font-size:11.5px;color:#8a8a84;padding:5px 2px;line-height:1.5;}
   .near-back{margin-top:8px;font-size:12px;color:var(--teal,#1f6f6b);font-weight:700;cursor:pointer;}
   /* v151: 관람 안내 칸 */
   .vis-box{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:#faf7f1;border:1px solid #e8e0d2;}
@@ -1161,7 +1165,7 @@
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
     <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v153 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v155 (2026-12-14)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1416,8 +1420,10 @@ const I18N = {
     visToday: '오늘',
     nearbyRow: '이 둘레에 {n}곳이 더 있어요',
     nearbyMany: '이 둘레에 국가유산 {n}곳이 모여 있어요',
-    nearbyTitle: '걸어서 갈 수 있는 곳 {n}',
+    nearbyTitle: '이 둘레에 있는 국가유산 {n}',
     nearbyBack: '← 보던 곳으로 돌아가기',
+    nearbyNote: '한 건물이나 한 절에 모여 있는 것일 수 있어요.',
+    nearbyMore: '… 그 밖에 {n}곳 더',
     visAlways: '상시 개방',
     visClosedToday: '오늘은 쉬어요',
     visRest: '쉬는 날',
@@ -1542,8 +1548,10 @@ const I18N = {
     visToday: 'Today',
     nearbyRow: '{n} more heritage sites within a short walk',
     nearbyMany: '{n} heritage sites are gathered here',
-    nearbyTitle: 'Within walking distance · {n}',
+    nearbyTitle: 'Heritage sites around here · {n}',
     nearbyBack: '← Back to where you were',
+    nearbyNote: 'These may all be inside one building or temple.',
+    nearbyMore: '… and {n} more',
     visAlways: 'Always open',
     visClosedToday: 'Closed today',
     visRest: 'Closed',
@@ -1668,8 +1676,10 @@ const I18N = {
     visToday: '今天',
     nearbyRow: '周边还有{n}处国家遗产',
     nearbyMany: '此处聚集了{n}处国家遗产',
-    nearbyTitle: '步行可达 · {n}处',
+    nearbyTitle: '周边的国家遗产 · {n}处',
     nearbyBack: '← 返回刚才的地方',
+    nearbyNote: '这些可能都在同一座建筑或寺院内。',
+    nearbyMore: '… 另有{n}处',
     visAlways: '全天开放',
     visClosedToday: '今天休息',
     visRest: '休息日',
@@ -1794,8 +1804,10 @@ const I18N = {
     visToday: '今日',
     nearbyRow: 'この周りにあと{n}件あります',
     nearbyMany: 'この周りに国家遺産が{n}件集まっています',
-    nearbyTitle: '歩いて行けるところ {n}件',
+    nearbyTitle: 'この周りの国家遺産 {n}件',
     nearbyBack: '← もとの場所にもどる',
+    nearbyNote: '一つの建物やお寺の中に集まっている場合があります。',
+    nearbyMore: '… ほかに{n}件',
     visAlways: '常時開放',
     visClosedToday: '本日は休みです',
     visRest: '休館日',
@@ -3283,7 +3295,7 @@ function initMap(){
           <div style="font-size:13px;font-weight:600;">${tick}${escapeHtml(hmName(d))}</div>
         </div>`;
       }).join('');
-      return `<div style="max-height:320px;overflow-y:auto;min-width:220px;">
+      return `<div style="min-width:220px;">
         <div style="font-size:12px;color:#888;margin-bottom:4px;">${escapeHtml(hmT('clusterListHint').replace('{n}', children.length))}</div>
         ${items}
       </div>`;
@@ -3434,7 +3446,8 @@ function hmVisitBlock(d){
    경도는 우리나라 위도에서 약 445m 다. 그래서 가운데와 이웃 여덟 칸만
    보면 500m 안은 빠짐없이 든다. 10,604곳을 다 재지 않아도 된다. */
 const HM_NEAR_R = 500;      // 걸어서 7~8분
-const HM_NEAR_MAX = 20;     // 이보다 많으면 목록 대신 수만
+const HM_NEAR_MAX = 20;     // 이보다 많으면 「모여 있어요」라고 말을 바꾼다
+const HM_NEAR_SHOW = 100;   // 목록에 그리는 줄 수 한도
 let hmNearIdx = null;
 let hmNearIdxN = -1;      // 자리표를 짤 때 점이 몇 개였나
 /* 자리표는 한 번만 짜면 되지만, 「언제」 짜느냐가 중요하다.
@@ -3487,19 +3500,21 @@ function hmNearbyRow(d, hid){
   let list;
   try{ list = hmNearbyOf(hid); }catch(e){ return ''; }
   if(!list.length) return '';
-  if(list.length > HM_NEAR_MAX){
-    return '<div class="near-row near-row-big">👣 '
-      + escapeHtml(hmT('nearbyMany').replace('{n}', list.length)) + '</div>';
-  }
+  /* v155: 많아도 누르면 열리게 한다.
+     예전에는 20곳이 넘으면 수만 말하고 눌러도 아무 일이 없게 해 두었다.
+     「걸어서 수백 곳을 도세요」가 말이 안 된다고 본 것인데, 눌러도 반응이
+     없으니 고장 난 줄 알게 된다. 목록은 밀어서 보면 그만이고,
+     한 건물에 모여 있다는 사실 자체가 알 만한 것이다. */
+  const key = (list.length > HM_NEAR_MAX) ? 'nearbyMany' : 'nearbyRow';
   return '<div class="near-row" onclick="window.hmShowNearby(\'' + hid + '\')">👣 '
-    + escapeHtml(hmT('nearbyRow').replace('{n}', list.length)) + ' →</div>';
+    + escapeHtml(hmT(key).replace('{n}', list.length)) + ' →</div>';
 }
 window.hmShowNearby = function(hid){
   const me = markerByHid[hid];
   if(!me) return;
   const d = me._d, list = hmNearbyOf(hid);
   const visited = window.visitedIds || new Set();
-  const rows = list.map(function(x){
+  const rows = list.slice(0, HM_NEAR_SHOW).map(function(x){
     const tick = visited.has(x.hid) ? '<span class="near-tick">✓</span>' : '';
     return '<div class="near-pick" onclick="window.hmOpenHeritage(\'' + x.hid + '\')">'
       + '<span class="near-pick-n">' + tick + escapeHtml(hmName(x.d))
@@ -3508,8 +3523,14 @@ window.hmShowNearby = function(hid){
   }).join('');
   const back = '<div class="near-back" onclick="window.hmOpenHeritage(\'' + hid + '\')">'
     + escapeHtml(hmT('nearbyBack')) + '</div>';
+  /* 아주 많은 곳(박물관·큰 절)은 왜 많은지 한 줄 알려 준다. 줄은 100개까지만
+     그린다. 수백 줄을 다 그리면 창 여는 것이 눈에 띄게 느려진다. */
+  const hint = (list.length > HM_NEAR_MAX)
+    ? '<div class="near-note">' + escapeHtml(hmT('nearbyNote')) + '</div>' : '';
+  const more = (list.length > HM_NEAR_SHOW)
+    ? '<div class="near-note">' + escapeHtml(hmT('nearbyMore').replace('{n}', list.length - HM_NEAR_SHOW)) + '</div>' : '';
   const html = '<div class="near-list"><div class="near-list-h">'
-    + escapeHtml(hmT('nearbyTitle').replace('{n}', list.length)) + '</div>' + rows + back + '</div>';
+    + escapeHtml(hmT('nearbyTitle').replace('{n}', list.length)) + '</div>' + hint + rows + more + back + '</div>';
   try{ map.closePopup(); }catch(e){}
   L.popup({ maxWidth: 280 }).setLatLng([d.la, d.lo]).setContent(html).openOn(map);
 };
