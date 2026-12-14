@@ -3854,6 +3854,11 @@ function hmWhsAfterPick(){
   hmWhsBuildPanel();
   hmWhsShowSea(hmWhsMode);          // 갯벌은 「한국의 갯벌」을 켰을 때만
   if(window.applyFilters) window.applyFilters();
+  /* v157: 국가유산지도와 똑같이, 폰에서는 고르고 0.7초 뒤 왼쪽 창이 옆으로 들어간다.
+     애써 고른 점을 창이 가리고 있으면 헛일이라서다. 여러 개를 잇따라 골라도
+     마지막 한 번만 접힌다(hmCollapseAfterPick 안에서 타이머를 다시 잡는다). */
+  if(typeof hmCollapseAfterPick === 'function') hmCollapseAfterPick();
+  if(typeof hmSyncShowMapBtn === 'function') hmSyncShowMapBtn();
 }
 
 /* 고른 갈래(문화·자연)가 켜져 있는가 */
@@ -4563,7 +4568,7 @@ function populateFilters(){
 function hmSyncShowMapBtn(){
   const btn = document.getElementById('hmShowMapBtn');
   if(!btn) return;
-  const anyPicked = !!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked');
+  const anyPicked = !!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked, #whsList .whsChk:checked');
   btn.style.display = (window.innerWidth < 900 && anyPicked) ? 'block' : 'none';
 }
 window.hmSyncShowMapBtn = hmSyncShowMapBtn;
@@ -4892,7 +4897,7 @@ function hmCollapseAfterPick(){
   if(hmPickTimer) clearTimeout(hmPickTimer);
   hmPickTimer = setTimeout(function(){
     // \ubaa8\ub450 \uaebc \ub193\uc740 \uc0c1\ud0dc\ub77c\uba74 \uc9c0\ub3c4\uc5d0 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc73c\ubbc0\ub85c \uc811\uc9c0 \uc54a\ub294\ub2e4.
-    if(!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked')) return;
+    if(!document.querySelector('.catChk:checked, .natChk:checked, #festOnlyChk:checked, #whsList .whsChk:checked')) return;
     hmResizeKeepingView(hmCollapseAside);
   }, 700);
 }
