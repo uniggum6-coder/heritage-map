@@ -2794,12 +2794,22 @@ function makeFestGroupIcon(n){
 }
 /* 묶음 딱지 창에서 한 곳을 누르면 그 자리의 축제 창을 연다 */
 window.__hmFestSpots = {};
-window.hmOpenFestSpot = function(key){
+/* 묶음 창(「축제 N」)에서 하나를 고르면 그 축제 창을 띄운다.
+
+   v157: 창이 딱지가 아니라 유산 점 자리에 떴다.
+     까닭 — setLatLng 에 유산 좌표를 주고 비낌(offset)을 안 줘서다. 딱지는 점에서
+     오른쪽으로 HM_FEST_DX + 딱지너비/2 만큼 떨어져 있으므로, 창도 꼭 그만큼
+     비켜 줘야 누른 딱지 바로 위에 뜬다. 딱지에 매달린 창(혼자 있는 축제)은
+     popupAnchor 가 이미 그 일을 하고 있었는데, 이 길만 빠져 있었다.
+   gn 은 묶음에 든 개수다. 「축제 2」와 「축제」는 딱지 너비가 달라 비낌도 다르다. */
+window.hmOpenFestSpot = function(key, gn){
   const sp = window.__hmFestSpots[key];
   if(!sp) return;
   try{ map.closePopup(); }catch(e){}
   const fh = Math.min(320, Math.max(200, (map.getSize().y - 70)));
-  L.popup({maxWidth:280, maxHeight:fh, className:'festpop-popup'})
+  const label = (gn && gn > 1) ? (hmT('festBadge') + ' ' + gn) : hmT('festBadge');
+  const off = L.point(Math.round(HM_FEST_DX + hmFestBadgeW(label) / 2), -16);
+  L.popup({maxWidth:280, maxHeight:fh, className:'festpop-popup', offset: off})
     .setLatLng([sp.la, sp.lo])
     .setContent(buildFestPopup(sp.d, sp.hid))
     .openOn(map);
@@ -2809,7 +2819,7 @@ function buildFestGroupPopup(members){
     const fests = hmFest(sp.d) || [];
     const names = fests.map(function(f){ return escapeHtml(f.n); }).join(', ');
     const when = fests.length ? hmFestWhen(fests[0].m || []) : '';
-    return '<div class="festgrp-i" onclick="window.hmOpenFestSpot(\'' + sp.key.replace(/'/g, "\\'") + '\')">'
+    return '<div class="festgrp-i" onclick="window.hmOpenFestSpot(\'' + sp.key.replace(/'/g, "\\'") + '\',' + members.length + ')">'
          + '<b>' + escapeHtml(hmName(sp.d)) + '</b>'
          + '<span class="festgrp-f">' + names + (when ? ' · ' + escapeHtml(when) : '') + '</span>'
          + '</div>';
