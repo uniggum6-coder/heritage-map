@@ -5,7 +5,7 @@
   <meta name="description" content="천연기념물, 명승, 사적 등 전국 국가유산의 위치를 지도에서 한눈에 확인하세요. 문화유산·자연유산 검색과 현장 방문 인증 기능을 제공합니다.">
   <meta name="keywords" content="국가유산지도, 천연기념물 지도, 명승 지도, 국가유산, 문화유산, 자연유산, 사적">
   <meta name="robots" content="index, follow">
-  <meta name="hm-build" content="v157 (2026-12-14)">
+  <meta name="hm-build" content="v158 (2026-12-17)">
   <link rel="canonical" href="https://heritagemap.co.kr/">
   <!-- 유산 사진은 국가유산청 서버(www.khs.go.kr)에서 받아온다.
        첫 사진을 열 때 그제서야 주소 찾기 → 연결 → 암호화 악수를 하느라
@@ -890,6 +890,10 @@
           <button id="quizBtn" data-i18n="quizBtn" onclick="window.hmMenuPick(function(){ window.showQuiz && window.showQuiz(); })">🎯 퀴즈</button>
           <button id="raceBtn" data-i18n="raceBtn" onclick="window.hmMenuPick(function(){ window.showRace && window.showRace(); })">🏃 팀 대결</button>
           <div class="hb-menu-sep"></div>
+          <!-- v158: 개인정보처리방침. 저장소에 파일은 있었는데 앱에서 갈 길이 없었다.
+               법으로도 플레이스토어 규정으로도 「쉽게 볼 수 있게」 두라고 한다. -->
+          <button id="hmMenuPrivacy" data-i18n="privacyBtn" onclick="window.hmMenuPick(function(){ window.open('privacy.html','_blank','noopener'); })">🔒 개인정보처리방침</button>
+          <div class="hb-menu-sep"></div>
           <button id="hmMenuLogout" data-i18n="logoutBtnLabel" onclick="window.hmMenuPick(function(){ var b=document.getElementById('logoutBtn'); b && b.click(); })">↩ 로그아웃</button>
         </div>
       </div>
@@ -1210,9 +1214,9 @@
        국가유산청 공개 데이터를 쓰고 있어 출처를 어딘가에는 밝혀야 한다.
        머리에서는 자리만 차지했고 휴대폰에서는 아예 숨겨져 있었다. -->
   <div style="text-align:center;font-size:11.5px;color:#8a9595;margin-top:16px;line-height:1.6">
-    <span data-i18n="dataSource">데이터 출처: 국가유산청</span>
+    <span data-i18n-html="dataSource">자료 출처 · 국가유산청 국가유산포털 · 한국관광공사 · 유네스코 세계유산센터<br>지도 · OpenStreetMap · 브이월드(국토교통부)</span>
   </div>
-  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v157 (2026-12-14)</div>
+  <div style="text-align:center;font-size:11px;color:#c0c8c8;margin-top:6px">버전 v158 (2026-12-17)</div>
   <button data-i18n="btnGotIt" onclick="document.getElementById('helpOverlay').style.display='none'">확인했어요</button>
 </div></div>
 
@@ -1429,7 +1433,7 @@ if(typeof INTANGIBLE_FIX_IMG !== "undefined" || typeof INTANGIBLE_FIX_DESC !== "
 const I18N = {
   ko: {
     brandTitle: '국가유산지도',
-    dataSource: '데이터 출처: 국가유산청',
+    dataSource: '자료 출처 · 국가유산청 국가유산포털 · 한국관광공사 · 유네스코 세계유산센터<br>지도 · OpenStreetMap · 브이월드(국토교통부)',
     bulkVerifyBtn: '주변 일괄인증',
     helpBtn: '❓ 방문 인증 안내',
     rankBtn: '명예의 전당',
@@ -1495,6 +1499,7 @@ const I18N = {
     whsCount: '세계유산 {n}건',
     whsBack: '← 세계유산 고르기로',
     whsFestNear: '이 둘레에서 열리는 축제',
+    privacyBtn: '🔒 개인정보처리방침',
     alsoHome: '사는 곳도 천연기념물이에요',
     countSuffix: '건 표시 중',
     searchFixed: '켜둔 조건에는 없어서 <b>전국에서</b> 찾았어요. {what}',
@@ -1573,7 +1578,7 @@ const I18N = {
   },
   en: {
     brandTitle: 'Korea Heritage Map',
-    dataSource: 'Data source: Korea Heritage Service',
+    dataSource: 'Sources · Korea Heritage Service · Korea Tourism Organization · UNESCO World Heritage Centre<br>Maps · OpenStreetMap · VWorld (MOLIT)',
     bulkVerifyBtn: 'Verify Nearby',
     helpBtn: '❓ Visit Verification Guide',
     rankBtn: 'Hall of Fame',
@@ -1639,6 +1644,7 @@ const I18N = {
     whsCount: '{n} properties',
     whsBack: '← Back to World Heritage',
     whsFestNear: 'Festivals nearby',
+    privacyBtn: '🔒 Privacy Policy',
     alsoHome: 'Its habitat is also a Natural Monument',
     countSuffix: ' shown',
     searchFixed: 'Not in your current filters, so we searched <b>the whole country</b>. {what}',
@@ -1717,7 +1723,7 @@ const I18N = {
   },
   cn: {
     brandTitle: '国家遗产地图',
-    dataSource: '数据来源：韩国国家遗产厅',
+    dataSource: '资料来源 · 韩国国家遗产厅 · 韩国旅游发展局 · 联合国教科文组织世界遗产中心<br>地图 · OpenStreetMap · VWorld（韩国国土交通部）',
     bulkVerifyBtn: '周边一键认证',
     helpBtn: '❓ 访问认证指南',
     rankBtn: '名人堂',
@@ -1783,6 +1789,7 @@ const I18N = {
     whsCount: '世界遗产 {n}项',
     whsBack: '← 返回世界遗产',
     whsFestNear: '周边举办的节庆',
+    privacyBtn: '🔒 隐私政策',
     alsoHome: '其栖息地也是天然纪念物',
     countSuffix: ' 项显示中',
     searchFixed: '当前条件下没有，因此在<b>全国范围</b>搜索。{what}',
@@ -1861,7 +1868,7 @@ const I18N = {
   },
   jp: {
     brandTitle: '国家遺産地図',
-    dataSource: 'データ出典：国家遺産庁',
+    dataSource: '資料出典 · 韓国国家遺産庁 · 韓国観光公社 · ユネスコ世界遺産センター<br>地図 · OpenStreetMap · VWorld（韓国国土交通部）',
     bulkVerifyBtn: '周辺一括認証',
     helpBtn: '❓ 訪問認証案内',
     rankBtn: '名誉の殿堂',
@@ -1927,6 +1934,7 @@ const I18N = {
     whsCount: '世界遺産 {n}件',
     whsBack: '← 世界遺産にもどる',
     whsFestNear: 'この周りで開かれる祭り',
+    privacyBtn: '🔒 プライバシーポリシー',
     alsoHome: '生息地も天然記念物です',
     countSuffix: '件表示中',
     searchFixed: '選択中の条件にないため<b>全国から</b>探しました。{what}',
@@ -5653,7 +5661,7 @@ import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, orderBy, limit, writeBatch, addDoc, deleteDoc
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteField, collection, query, where, getDocs, orderBy, limit, writeBatch, addDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -6077,9 +6085,12 @@ window.hmVerifyVisit = (hid, targetLat, targetLon) => {
       const newPlaceCount = computePlaceCount();
       const newItemCount = visitedIds.size;
       const newRank = rankFor(newPlaceCount);
+      /* v158: 이메일과 구글 실명을 더 이상 적지 않는다.
+         users 문서는 명예의 전당 때문에 누구나 읽을 수 있게 열어 둔 칸이다.
+         거기에 이메일을 같이 넣어 두면 화면에 안 보여도 자료는 꺼내 볼 수 있다.
+         앱이 이 두 값을 읽는 곳은 한 군데도 없어서 빼도 아무것도 안 바뀐다.
+         이메일은 파이어베이스 인증 쪽에만 남는다(계정 삭제 요청을 처리하려면 필요). */
       await setDoc(doc(db, 'users', currentUser.uid), {
-        displayName: currentUser.displayName,
-        email: currentUser.email,
         totalVisits: newItemCount,
         totalPlaces: newPlaceCount,
         rank: newRank
@@ -6147,9 +6158,12 @@ window.hmBulkVerify = () => {
       const newPlaceCount = computePlaceCount();
       const newItemCount = visitedIds.size;
       const newRank = rankFor(newPlaceCount);
+      /* v158: 이메일과 구글 실명을 더 이상 적지 않는다.
+         users 문서는 명예의 전당 때문에 누구나 읽을 수 있게 열어 둔 칸이다.
+         거기에 이메일을 같이 넣어 두면 화면에 안 보여도 자료는 꺼내 볼 수 있다.
+         앱이 이 두 값을 읽는 곳은 한 군데도 없어서 빼도 아무것도 안 바뀐다.
+         이메일은 파이어베이스 인증 쪽에만 남는다(계정 삭제 요청을 처리하려면 필요). */
       await setDoc(doc(db, 'users', currentUser.uid), {
-        displayName: currentUser.displayName,
-        email: currentUser.email,
         totalVisits: newItemCount,
         totalPlaces: newPlaceCount,
         rank: newRank
@@ -6184,6 +6198,15 @@ onAuthStateChanged(auth, async (user) => {
     const uSnap = await getDoc(uRef);
     let rank = rankFor(0);
     if(uSnap.exists()){
+      /* v158: 예전에 적어 둔 이메일·구글 실명을 지운다.
+         규칙상 제 칸은 제가 고칠 수 있으므로, 그 사람이 들어올 때 스스로 지워진다.
+         한 번 지워진 뒤에는 할 일이 없어 그냥 넘어간다. */
+      try{
+        const old = uSnap.data();
+        if(old.email !== undefined || old.displayName !== undefined){
+          await updateDoc(uRef, { email: deleteField(), displayName: deleteField() });
+        }
+      }catch(e){}
       rank = uSnap.data().rank || rank;
       currentNickname = uSnap.data().nickname || '';
       window.hmNickname = currentNickname;
@@ -6193,7 +6216,7 @@ onAuthStateChanged(auth, async (user) => {
       else{ localStorage.removeItem('hmMyCharacter'); }
       window.applyMyLocationIcon && window.applyMyLocationIcon();
     } else {
-      await setDoc(uRef, {displayName:user.displayName, email:user.email, totalVisits:0, totalPlaces:0, rank}, {merge:true});
+      await setDoc(uRef, {totalVisits:0, totalPlaces:0, rank}, {merge:true});
       currentNickname = '';
       window.hmNickname = '';
     }
